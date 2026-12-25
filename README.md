@@ -19,7 +19,7 @@
 
 ## 🏛️ System Architecture
 
-This project is built as a production-grade, multi-tier cloud application running on a **Hetzner Cloud VPS (Ubuntu 24.04)** behind an **Nginx Reverse Proxy** with automated **SSL/TLS encryption**, orchestrated via **Docker Compose**, and deployed continuously via **GitHub Actions**.
+This project is built as a production-grade, multi-tier cloud application running on a **Hetzner Cloud VPS (Ubuntu 24.04)** behind an **Nginx Reverse Proxy** with automated **SSL/TLS encryption**, orchestrated via **Docker Compose**, and checked on every push by **GitHub Actions**.
 
 ```mermaid
 graph TD
@@ -39,7 +39,6 @@ graph TD
 
     subgraph Automation["DevOps & Reliability"]
         Dev["💻 Local Machine"] -->|git push origin main| GHA["🤖 GitHub Actions CI/CD"]
-        GHA -->|SSH Deploy Key| VPS
         UR["📡 UptimeRobot Cloud"] -.->|Health Check / 5m| Nginx
     end
 ```
@@ -48,12 +47,12 @@ graph TD
 
 ## ✨ Features
 
-- **🎨 Modern Dark Aesthetic**: Engineered with sleek glassmorphism, glowing cyan accents (`#00c8ff`), smooth micro-interactions, and responsive layout across mobile (360px+), tablet, and desktop.
+- **🎨 Dark and Light Themes**: Follows the system setting on the first visit, remembers the choice, and loads without a flash. Responsive from 320px phones to wide desktops.
 - **⚡ Command Palette (`Ctrl + K`)**: Rapid keyboard-accessible navigation and quick project switching.
 - **🛠️ AI/ML & Python Focus**: Showcasing full-stack scalable web architecture alongside ongoing engineering in Artificial Intelligence and Machine Learning.
 - **📂 Real-World Projects**: Detailed showcases including:
-  - **TitanCore ERP**: Industrial management and production tracking system.
-  - **RoadAware**: AI/ML computer vision system for road safety and hazard detection.
+  - **TitanCore Construction**: MERN website and admin dashboard for a construction company.
+  - **RoadAware**: Road hazard reporting and tracking platform.
 - **🔒 Protected Admin Panel**: Authenticated portal (`/admin`) for managing live projects, editing skills, and viewing visitor messages.
 - **📬 Contact API**: Interactive contact form with input validation and persistent PostgreSQL storage.
 - **📄 Dedicated Resume & Blog**: Comprehensive career timeline, downloadable CV, and technical articles.
@@ -70,7 +69,7 @@ graph TD
 | **Containerization** | **Docker Engine**, **Multi-stage Dockerfiles**, **Docker Compose** |
 | **Cloud Hosting** | **Hetzner Cloud VPS** (Ubuntu 24.04 LTS, Falkenstein/Nuremberg Datacenter) |
 | **Web Server & SSL** | **Nginx** (Host Reverse Proxy), **Certbot / Let's Encrypt** (Auto-renewing TLS/SSL) |
-| **CI/CD Pipeline** | **GitHub Actions** (Automated linting, TypeScript build, Docker buildx, SSH deployment) |
+| **CI/CD Pipeline** | **GitHub Actions** (Automated linting, API tests, TypeScript build, Docker buildx) |
 | **Disaster Recovery** | Bash automated `pg_dump` with gzip compression, cron scheduling & 7-day retention |
 | **Monitoring & Logs** | **UptimeRobot** (24/7 global pings), Docker `json-file` log rotation (`max-size: 10m`) |
 
@@ -83,16 +82,11 @@ graph TD
 - **Backend** (`backend/Dockerfile`): Multi-stage TypeScript build generating Prisma clients and running compiled JavaScript in production.
 - **Docker Compose** (`docker-compose.yml`): Private bridge network, healthcheck dependencies (`pg_isready`), and volume persistence.
 
-### 2. Automated Zero-Touch CI/CD Pipeline
-Every push to `main` executes [.github/workflows/ci.yml](.github/workflows/ci.yml):
+### 2. Automated CI Pipeline
+Every push to `main` and every pull request executes [.github/workflows/ci.yml](.github/workflows/ci.yml):
 1. **Backend CI**: Validates Prisma schema, generates clients, and compiles TypeScript.
 2. **Frontend CI**: Executes TypeScript type-checks (`tsc --noEmit`) and compiles Next.js with Turbopack.
 3. **Docker Buildx**: Builds and validates backend & frontend container images in parallel.
-4. **Automated Deployment (CD)**: Connects to the Hetzner VPS via an SSH `ed25519` deploy key:
-   - Pulls latest commits (`git pull origin main`)
-   - Rebuilds and restarts updated containers (`docker compose up -d --build`)
-   - Prunes dangling Docker images (`docker image prune -f`)
-   - Smoke tests the live site (`curl -I https://tharushasangeeth.live`)
 
 ### 3. Production Reliability & Operations (SRE)
 - **Container Log Limits**: Configured `json-file` logging (`max-size: "10m"`, `max-file: "3"`) across all services to prevent disk exhaustion.
@@ -132,6 +126,8 @@ docker compose logs -f
 # Stop containers
 docker compose down
 ```
+When updating a server that already has a database, apply migrations before restarting: `docker compose run --rm backend npx prisma migrate deploy`. The first time only, run `docker compose run --rm backend npx prisma migrate resolve --applied 0_init` beforehand.
+
 The application will be available at:
 - **Frontend**: `http://localhost:3000`
 - **Backend API**: `http://localhost:5001/api`
@@ -145,8 +141,9 @@ The application will be available at:
 ```bash
 cd backend
 npm install
-npx prisma generate
-npx prisma db push
+cp .env.example .env          # then fill in DATABASE_URL, DIRECT_URL and JWT_SECRET
+npm run db:migrate            # creates the tables
+ADMIN_PASSWORD='choose-a-password' npm run admin:manage -- set <username> <email> "<name>"
 npm run dev
 ```
 
@@ -154,8 +151,40 @@ npm run dev
 ```bash
 cd frontend
 npm install
+cp .env.example .env.local
 npm run dev
 ```
+
+### Tests
+
+```bash
+cd backend
+TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/disposable_db npm test
+```
+The API tests write to the database, so they only run against `localhost`. Apply the migrations to it first.
+
+---
+
+## ▲ Deploying to Vercel and Neon
+
+The site runs as **two Vercel projects** from this repository: `frontend` (Next.js) and `backend` (Express). The browser only talks to the frontend, which forwards `/api/*` to the backend.
+
+### 1. Neon database
+1. Create a Neon project and copy both connection strings: **pooled** (host contains `-pooler`) and **direct**.
+2. In `backend/.env`, set `DATABASE_URL` to the pooled string with `&pgbouncer=true&connect_timeout=15` appended, and `DIRECT_URL` to the direct string.
+3. Create the tables:
+   - **New, empty database:** `npm run db:migrate`
+   - **Moving existing data:** restore the dump into Neon with `psql "<direct string>" -f dump.sql`, then run `npx prisma migrate resolve --applied 0_init` once, followed by `npm run db:migrate`.
+4. For a new database, create the admin account with `npm run admin:manage` as shown above.
+
+### 2. Backend project
+Import the repository with **Root Directory** `backend` and set `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `INTERNAL_API_SECRET` and `FRONTEND_URL`. After deploying, `/api/health` should report `"database":"connected"`.
+
+### 3. Frontend project
+Import the repository again with **Root Directory** `frontend` and set `BACKEND_INTERNAL_URL` (`https://<backend-project>.vercel.app/api`) and the same `INTERNAL_API_SECRET`. Set `NEXT_PUBLIC_SITE_URL` when using a custom domain.
+
+### Later schema changes
+Create a migration locally with `npx prisma migrate dev --name <change>`, commit it, and run `npm run db:migrate` against Neon **before** deploying code that needs it.
 
 ---
 

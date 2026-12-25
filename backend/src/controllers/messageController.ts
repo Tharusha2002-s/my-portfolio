@@ -1,11 +1,25 @@
 import { Request, Response } from "express";
 import prisma from "../lib/prisma";
+import { isNotFoundError } from "../lib/http";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const createMessage = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { name, email, subject, message } = req.body;
+    const { name, email, message, website } = req.body ?? {};
+    const subject =
+      typeof req.body?.subject === "string" && req.body.subject.trim()
+        ? req.body.subject
+        : "Portfolio inquiry";
+
+    // Honeypot: people never see this field, so only bots fill it in. Pretend it worked.
+    if (website) {
+      res.status(201).json({
+        success: true,
+        message: "Thank you for reaching out! Your message has been received.",
+      });
+      return;
+    }
 
     if (!name || typeof name !== "string" || name.trim().length === 0) {
       res.status(400).json({ success: false, error: "Your name is required." });
@@ -17,15 +31,18 @@ export const createMessage = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    if (!subject || typeof subject !== "string" || subject.trim().length === 0) {
-      res.status(400).json({ success: false, error: "Subject is required." });
-      return;
-    }
-
     if (!message || typeof message !== "string" || message.trim().length < 10) {
       res.status(400).json({
         success: false,
         error: "Message must be at least 10 characters long.",
+      });
+      return;
+    }
+
+    if (name.length > 100 || email.length > 254 || subject.length > 150 || message.length > 5000) {
+      res.status(400).json({
+        success: false,
+        error: "One of the fields is too long. Please shorten your message.",
       });
       return;
     }
@@ -40,7 +57,7 @@ export const createMessage = async (req: Request, res: Response): Promise<void> 
       },
     });
 
-    console.log(`[Contact Inquiry Saved]: ID ${newMessage.id} from ${newMessage.email}`);
+    console.log(`[Contact Inquiry Saved]: ID ${newMessage.id}`);
 
     res.status(201).json({
       success: true,
@@ -72,10 +89,10 @@ export const getMessages = async (req: Request, res: Response): Promise<void> =>
     if (search && typeof search === "string" && search.trim().length > 0) {
       const q = search.trim();
       whereClause.OR = [
-        { name: { contains: q } },
-        { email: { contains: q } },
-        { subject: { contains: q } },
-        { message: { contains: q } },
+        { name: { contains: q, mode: "insensitive" } },
+        { email: { contains: q, mode: "insensitive" } },
+        { subject: { contains: q, mode: "insensitive" } },
+        { message: { contains: q, mode: "insensitive" } },
       ];
     }
 
@@ -133,7 +150,7 @@ export const updateMessageStatus = async (req: Request, res: Response): Promise<
 
     const validStatuses = ["UNREAD", "READ", "REPLIED", "ARCHIVED"];
 
-    if (status && !validStatuses.includes(status.toUpperCase())) {
+    if (status && (typeof status !== "string" || !validStatuses.includes(status.toUpperCase()))) {
       res.status(400).json({
         success: false,
         error: `Invalid status. Must be one of: ${validStatuses.join(", ")}`,
@@ -156,6 +173,10 @@ export const updateMessageStatus = async (req: Request, res: Response): Promise<
       data: updated,
     });
   } catch (error) {
+    if (isNotFoundError(error)) {
+      res.status(404).json({ success: false, error: "Message not found." });
+      return;
+    }
     console.error("[Update Message Error]:", error);
     res.status(500).json({ success: false, error: "Failed to update message." });
   }
@@ -174,6 +195,10 @@ export const deleteMessage = async (req: Request, res: Response): Promise<void> 
       message: "Message deleted successfully.",
     });
   } catch (error) {
+    if (isNotFoundError(error)) {
+      res.status(404).json({ success: false, error: "Message not found." });
+      return;
+    }
     console.error("[Delete Message Error]:", error);
     res.status(500).json({ success: false, error: "Failed to delete message." });
   }

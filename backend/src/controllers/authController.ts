@@ -2,15 +2,18 @@ import { Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import prisma from "../lib/prisma";
+import { env } from "../lib/env";
 import { AuthenticatedRequest } from "../middleware/auth";
 
-const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key-tharusha-portfolio";
+const MIN_PASSWORD_LENGTH = 10;
+// Compared against when no account matches, so response time does not reveal which accounts exist.
+const DUMMY_HASH = bcrypt.hashSync("no-such-account", 10);
 
 export const login = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const { identifier, password } = req.body;
 
-    if (!identifier || !password) {
+    if (!identifier || !password || typeof password !== "string") {
       res.status(400).json({
         success: false,
         error: "Username/Email and password are required.",
@@ -30,16 +33,8 @@ export const login = async (req: AuthenticatedRequest, res: Response): Promise<v
       },
     });
 
-    if (!admin) {
-      res.status(401).json({
-        success: false,
-        error: "Invalid credentials. Please verify your username/email and password.",
-      });
-      return;
-    }
-
-    const isMatch = await bcrypt.compare(password, admin.passwordHash);
-    if (!isMatch) {
+    const isMatch = await bcrypt.compare(password, admin?.passwordHash ?? DUMMY_HASH);
+    if (!admin || !isMatch) {
       res.status(401).json({
         success: false,
         error: "Invalid credentials. Please verify your username/email and password.",
@@ -54,7 +49,7 @@ export const login = async (req: AuthenticatedRequest, res: Response): Promise<v
       role: admin.role,
     };
 
-    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign(payload, env.jwtSecret, { expiresIn: "7d" });
 
     res.status(200).json({
       success: true,
@@ -123,7 +118,7 @@ export const changePassword = async (
 
     const { currentPassword, newPassword } = req.body;
 
-    if (!currentPassword || !newPassword) {
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string" || !currentPassword || !newPassword) {
       res.status(400).json({
         success: false,
         error: "Both current password and new password are required.",
@@ -131,10 +126,10 @@ export const changePassword = async (
       return;
     }
 
-    if (newPassword.length < 6) {
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
       res.status(400).json({
         success: false,
-        error: "New password must be at least 6 characters long.",
+        error: `New password must be at least ${MIN_PASSWORD_LENGTH} characters long.`,
       });
       return;
     }

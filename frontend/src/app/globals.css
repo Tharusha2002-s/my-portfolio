@@ -1,109 +1,292 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap');
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------
+   Colour: ink-blue neutrals taken from the portrait backdrop, with a
+   warm accent opposite them. Dark is the default theme.
+   --------------------------------------------------------------- */
 :root {
-  --background: #f4f4f6;
-  --foreground: #18181b;
-  --accent: #18181b;
-  --accent-glow: rgba(0, 0, 0, 0.05);
-  --font-geist-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-geist-mono: "Geist Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color-scheme: dark;
+  --canvas: #0c1018;
+  --surface: #121824;
+  --raised: #1a2231;
+  --line: #242e40;
+  --line-strong: #3b4860;
+  --ink: #eef1f7;
+  --body: #bcc5d6;
+  --muted: #8f9bb2;
+  --accent: #f5a65b;
+  --on-accent: #1f1206;
+  --ok: #62d6a0;
+  --warn: #f2c14e;
+  --danger: #ff8f8f;
+  --info: #7fb8f5;
+  --shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
 }
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f5f6f9;
+  --surface: #ffffff;
+  --raised: #ebeef4;
+  --line: #dbe0ea;
+  --line-strong: #b4bed0;
+  --ink: #141a27;
+  --body: #3f4a60;
+  --muted: #5a657b;
+  --accent: #a8480a;
+  --on-accent: #ffffff;
+  --ok: #0c6e46;
+  --warn: #855400;
+  --danger: #b3261e;
+  --info: #1d5fa8;
+  --shadow: 0 24px 50px -28px rgb(30 45 75 / 0.35);
+}
+
+:root[data-accent="cyan"] { --accent: #56cdf2; --on-accent: #04161d; }
+:root[data-accent="emerald"] { --accent: #4fd39a; --on-accent: #04170e; }
+:root[data-accent="violet"] { --accent: #bb9cf8; --on-accent: #160a2b; }
+:root[data-theme="light"][data-accent="cyan"] { --accent: #0a6780; --on-accent: #ffffff; }
+:root[data-theme="light"][data-accent="emerald"] { --accent: #0b6e46; --on-accent: #ffffff; }
+:root[data-theme="light"][data-accent="violet"] { --accent: #6536be; --on-accent: #ffffff; }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
   --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-ok-soft: color-mix(in oklab, var(--ok) 13%, var(--surface));
+  --color-warn: var(--warn);
+  --color-warn-soft: color-mix(in oklab, var(--warn) 13%, var(--surface));
+  --color-danger: var(--danger);
+  --color-danger-soft: color-mix(in oklab, var(--danger) 13%, var(--surface));
+  --color-info: var(--info);
+  --color-info-soft: color-mix(in oklab, var(--info) 13%, var(--surface));
+  --shadow-panel: var(--shadow);
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Mono", Menlo, monospace;
+  --ease-out-soft: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 80px;
-  background-color: #f4f4f6;
-  color-scheme: light;
-  overflow-x: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
+@layer base {
   html {
-    scroll-behavior: auto;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    background: var(--canvas);
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--body);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3 {
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  overflow-x: hidden;
-}
-
-/* Custom developer scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f4f4f6;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #a1a1aa;
-}
-
-/* Smooth selection styling */
-::selection {
-  background: rgba(24, 24, 27, 0.12);
-  color: #18181b;
-}
-
-/* Pulse glow animation utility */
-@keyframes subtle-pulse {
-  0%, 100% {
-    opacity: 0.2;
-    transform: scale(1);
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 2.5rem);
   }
-  50% {
-    opacity: 0.35;
-    transform: scale(1.05);
+
+  .section {
+    padding-block: clamp(4.5rem, 10vw, 8rem);
+  }
+
+  .display {
+    font-stretch: 88%;
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    line-height: 1.04;
+  }
+
+  .section-title {
+    font-stretch: 90%;
+    font-size: clamp(2rem, 4.4vw, 3.25rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 2.875rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 0.625rem;
+    padding-inline: 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 180ms, border-color 180ms, color 180ms, transform 180ms var(--ease-out-soft);
+  }
+  .btn:active { transform: scale(0.975); }
+  .btn:disabled { cursor: progress; opacity: 0.65; }
+  .btn svg { transition: transform 220ms var(--ease-out-soft); }
+
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover { background: color-mix(in oklab, var(--accent) 86%, var(--ink)); }
+
+  .btn-quiet { border-color: var(--line-strong); color: var(--ink); }
+  .btn-quiet:hover { border-color: var(--ink); background: var(--raised); }
+
+  .icon-btn {
+    display: inline-grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 0.625rem;
+    color: var(--muted);
+    transition: color 180ms, background-color 180ms;
+  }
+  .icon-btn:hover { background: var(--raised); color: var(--ink); }
+
+  .text-link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 180ms;
+  }
+  .text-link:hover { text-decoration-color: var(--accent); }
+
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+  }
+
+  .field {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.625rem;
+    background: var(--canvas);
+    padding: 0.75rem 0.9375rem;
+    font-size: 1rem;
+    color: var(--ink);
+    transition: border-color 180ms, box-shadow 180ms;
+  }
+  .field::placeholder { color: var(--muted); }
+  .field:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 25%, transparent);
+  }
+  .field[aria-invalid="true"] { border-color: var(--danger); }
+}
+
+/* The icon shown is the theme you would switch to. */
+.theme-moon { display: none; }
+:root[data-theme="light"] .theme-moon { display: block; }
+:root[data-theme="light"] .theme-sun { display: none; }
+
+/* ---------------------------------------------------------------
+   Motion. Everything is visible without it: entrances only play when
+   the visitor accepts motion, and scroll effects need no JavaScript.
+   --------------------------------------------------------------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes chip-in {
+  from { opacity: 0; transform: translateX(-8px); }
+}
+@keyframes travel {
+  0% { left: 0; opacity: 0; }
+  8%, 92% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
+.pulse-dot { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: rise 700ms var(--ease-out-soft) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+  .chip-in {
+    animation: chip-in 380ms var(--ease-out-soft) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+  .pulse-dot {
+    display: block;
+    animation: travel 3.6s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+
+  dialog.palette {
+    transition: opacity 180ms, transform 220ms var(--ease-out-soft);
+  }
+  @starting-style {
+    dialog.palette[open] { opacity: 0; transform: translateY(-10px) scale(0.985); }
   }
 }
 
-.animate-subtle-glow {
-  animation: subtle-pulse 6s ease-in-out infinite;
-}
-
-/* Infinite Marquee Cycle Animation for Tech Logos */
-@keyframes marquee-cycle {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-marquee-cycle {
-  display: flex;
-  width: max-content;
-  animation: marquee-cycle 26s linear infinite;
-  will-change: transform;
-}
-
-.animate-marquee-cycle:hover {
-  animation-play-state: paused;
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee-cycle {
-    animation: none;
-    flex-wrap: wrap;
-    justify-content: center;
+  html { scroll-behavior: auto; }
+  *, ::before, ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
+}
+
+/* The résumé prints as a plain white sheet, whichever theme is active. */
+@media print {
+  :root, :root[data-theme] {
+    color-scheme: light;
+    --canvas: #fff; --surface: #fff; --raised: #fff;
+    --line: #d5d9e0; --line-strong: #b4bed0;
+    --ink: #11151d; --body: #333b49; --muted: #555f70; --accent: #11151d;
+  }
+  @page { margin: 11mm 13mm; }
+  header.site-header, footer, .no-print { display: none !important; }
+  .print-sheet { border: 0; padding: 0; box-shadow: none; }
+  .print-sheet p { line-height: 1.4; }
+  .print-sheet h1 { font-size: 2rem; }
+  .print-page { padding: 0; }
+  .print-keep { break-inside: avoid; }
 }

@@ -1,184 +1,112 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
-import { fetchSkillsList, Skill } from "@/utils/api";
+import { useMemo, useState } from "react";
+import TechIcon from "@/components/ui/TechIcon";
+import { normalizeTech } from "@/lib/tech";
+import type { Project, Skill } from "@/utils/api";
 
-const services = [
-  {
-    title: "AI & Machine Learning",
-    description:
-      "Developing predictive models, data science pipelines, and intelligent computer vision algorithms with Python.",
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-        <circle cx="12" cy="12" r="3" />
-      </svg>
-    ),
-  },
-  {
-    title: "Web & Full-Stack Apps",
-    description:
-      "Transforming complex requirements into seamless, interactive Next.js, React, and Express web applications.",
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-        <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-        <line x1="8" y1="21" x2="16" y2="21" />
-        <line x1="12" y1="17" x2="12" y2="21" />
-      </svg>
-    ),
-  },
-  {
-    title: "Cloud & DevOps",
-    description:
-      "Architecting resilient multi-stage Docker containers, automated CI/CD pipelines, and high-uptime VPS servers.",
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-      </svg>
-    ),
-  },
-  {
-    title: "Database & Systems",
-    description:
-      "Designing clean relational database schemas with PostgreSQL, Prisma ORM, and high-concurrency RESTful APIs.",
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-        <ellipse cx="12" cy="5" rx="9" ry="3" />
-        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-      </svg>
-    ),
-  },
-];
+const key = (skill: Skill) => skill.id || skill.name;
 
-export default function Skills() {
-  const [skills, setSkills] = useState<Skill[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [activeCategory, setActiveCategory] = useState<string>("All");
+export default function Skills({ skills, projects }: { skills: Skill[]; projects: Project[] }) {
+  const [category, setCategory] = useState<string | null>(null);
 
-  useEffect(() => {
-    let isMounted = true;
-    setIsLoading(true);
-
-    fetchSkillsList()
-      .then((data) => {
-        if (isMounted) {
-          setSkills(data || []);
-        }
-      })
-      .catch((err) => {
-        console.error("Could not fetch skills:", err);
-      })
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const categories = useMemo(() => {
-    const cats = Array.from(new Set(skills.map((s) => s.category || "General")));
-    return ["All", ...cats];
+  const groups = useMemo(() => {
+    const byCategory = new Map<string, Skill[]>();
+    for (const skill of skills) {
+      const name = skill.category || "General";
+      byCategory.set(name, [...(byCategory.get(name) ?? []), skill]);
+    }
+    return [...byCategory];
   }, [skills]);
 
-  const filteredSkills = useMemo(() => {
-    if (activeCategory === "All") return skills;
-    return skills.filter((s) => (s.category || "General") === activeCategory);
-  }, [skills, activeCategory]);
+  const usedIn = (skill: Skill) =>
+    projects.filter((project) =>
+      project.technologies.some((tech) => normalizeTech(tech) === normalizeTech(skill.name))
+    );
+
+  const [selected, setSelected] = useState<Skill | undefined>(
+    () => skills.find((skill) => usedIn(skill).length > 0) ?? skills[0]
+  );
+  if (!selected) return null;
+  const related = usedIn(selected);
 
   return (
-    <section id="services" className="scroll-mt-20 sm:scroll-mt-24 py-16 sm:py-20 px-4 sm:px-6">
-      <div className="max-w-5xl mx-auto">
-        
-        {/* Services & Expertise Card (Matches Middle Section of Reference Image) */}
-        <div className="bg-white rounded-[32px] sm:rounded-[44px] border border-[#e5e5ea] shadow-[0_8px_30px_rgb(0,0,0,0.03)] p-8 sm:p-14 md:p-16 text-center">
-          
-          {/* Centered Pill Tag */}
-          <div className="inline-flex items-center gap-2 bg-[#f4f4f6] border border-[#e5e5ea] rounded-full px-3.5 py-1 text-xs font-medium text-[#52525b] shadow-sm">
-            <span>Services & Expertise</span>
-          </div>
+    <section id="skills" className="section border-t border-line">
+      <div className="shell">
+        <h2 className="section-title">Skills</h2>
+        <p className="mt-4 max-w-xl text-lg">
+          Choose a skill to see which of my projects use it, or a category to focus on it.
+        </p>
 
-          {/* Centered Heading */}
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#18181b] max-w-xl mx-auto mt-4 mb-12 sm:mb-16 leading-tight">
-            Collaborate with brands and teams to create impactful results.
-          </h2>
-
-          {/* 4-Column Minimalist Service Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-left">
-            {services.map((service) => (
-              <div
-                key={service.title}
-                className="flex flex-col gap-3 p-2 rounded-2xl hover:bg-gray-50/80 transition-colors"
-              >
-                <div className="w-10 h-10 rounded-xl bg-[#f4f4f6] border border-[#e5e5ea] text-[#18181b] flex items-center justify-center">
-                  {service.icon}
+        <div className="mt-10 grid gap-x-16 gap-y-8 lg:mt-14 lg:grid-cols-[1.7fr_1fr]">
+          <div>
+            {groups.map(([name, items]) => {
+              const dimmed = category !== null && category !== name;
+              return (
+                <div key={name} className="grid gap-x-6 gap-y-1 border-t border-line py-4 last:border-b sm:grid-cols-[9rem_1fr]">
+                  <h3 className="text-[0.9375rem]">
+                    <button
+                      type="button"
+                      aria-pressed={category === name}
+                      onClick={() => setCategory(category === name ? null : name)}
+                      className={`min-h-11 text-left font-medium transition-colors ${
+                        category === name ? "text-accent" : "text-muted hover:text-ink"
+                      }`}
+                    >
+                      {name}
+                    </button>
+                  </h3>
+                  <ul className={`flex flex-wrap gap-2 transition-opacity duration-300 ${dimmed ? "opacity-35" : ""}`}>
+                    {items.map((skill) => {
+                      const isSelected = key(skill) === key(selected);
+                      return (
+                        <li key={key(skill)}>
+                          <button
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => setSelected(skill)}
+                            className={`flex min-h-11 items-center gap-2.5 rounded-[0.625rem] border px-3.5 font-medium transition-colors ${
+                              isSelected
+                                ? "border-accent bg-surface text-ink"
+                                : "border-line text-body hover:border-line-strong hover:bg-surface hover:text-ink"
+                            }`}
+                          >
+                            <TechIcon name={skill.name} className={`size-[1.125rem] ${isSelected ? "text-accent" : "text-muted"}`} />
+                            {skill.name}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
-                <h3 className="font-semibold text-base text-[#18181b] mt-1">
-                  {service.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-[#71717a] leading-relaxed">
-                  {service.description}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
-          {/* Technical Skills Database Badges */}
-          <div id="skills" className="scroll-mt-24 sm:scroll-mt-28 mt-16 sm:mt-20 pt-10 sm:pt-12 border-t border-[#e5e5ea] text-left">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-              <div>
-                <h3 className="text-lg font-bold text-[#18181b]">
-                  Technical Stack & Tools
-                </h3>
-                <p className="text-xs text-[#71717a] mt-0.5">
-                  Live technologies synchronized with PostgreSQL database
-                </p>
-              </div>
-
-              {/* Category Filter Pills */}
-              <div className="flex flex-wrap gap-1.5">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setActiveCategory(cat)}
-                    className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
-                      activeCategory === cat
-                        ? "bg-[#18181b] text-white shadow-sm"
-                        : "bg-[#f4f4f6] text-[#52525b] hover:bg-[#e4e4e7]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
+          <aside aria-live="polite" className="panel sticky bottom-4 z-30 self-start p-4 pr-20 max-lg:border-line-strong max-lg:shadow-panel lg:bottom-auto lg:top-28 lg:p-8">
+            <div key={key(selected)} className="chip-in">
+              <TechIcon name={selected.name} className="mb-5 size-10 text-accent max-lg:hidden" />
+              <p className="text-lg lg:text-2xl font-semibold tracking-tight text-ink">{selected.name}</p>
+              <p className="mt-1 text-muted max-lg:hidden">{selected.category}</p>
+              {related.length > 0 ? (
+                <>
+                  <p className="lg:mt-6">Used in</p>
+                  <ul className="max-lg:flex max-lg:flex-wrap max-lg:gap-x-5 lg:mt-1">
+                    {related.map((project) => (
+                      <li key={project.id}>
+                        <a href={`#project-${project.id}`} className="text-link inline-flex min-h-11 items-center font-medium">
+                          {project.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="lg:mt-6">Not part of the projects shown here yet.</p>
+              )}
             </div>
-
-            {/* Skills Chips */}
-            {isLoading ? (
-              <div className="flex flex-wrap gap-2">
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <div key={n} className="h-8 w-24 bg-gray-100 animate-pulse rounded-full" />
-                ))}
-              </div>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {filteredSkills.map((skill) => (
-                  <span
-                    key={skill.id || skill.name}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#f4f4f6] border border-[#e5e5ea] text-[#18181b] hover:border-[#a1a1aa] transition-colors"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#18181b]" />
-                    <span>{skill.name}</span>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
+          </aside>
         </div>
-
       </div>
     </section>
   );

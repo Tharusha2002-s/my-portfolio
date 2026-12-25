@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { env } from "../lib/env";
 
 export interface AdminPayload {
   id: string;
@@ -11,8 +12,6 @@ export interface AdminPayload {
 export interface AuthenticatedRequest extends Request {
   admin?: AdminPayload;
 }
-
-const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key-tharusha-portfolio";
 
 export const authenticateAdmin = (
   req: AuthenticatedRequest,
@@ -40,7 +39,7 @@ export const authenticateAdmin = (
       return;
     }
 
-    const decoded = jwt.verify(token, JWT_SECRET) as AdminPayload;
+    const decoded = jwt.verify(token, env.jwtSecret, { algorithms: ["HS256"] }) as AdminPayload;
     req.admin = decoded;
     next();
   } catch (error) {

@@ -53,19 +53,11 @@ export default function AdminProjectsPage() {
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const loadProjects = async () => {
-    try {
-      const data = await fetchAllAdminProjects();
-      setProjects(data);
-    } catch (err) {
-      console.error("Failed to load projects:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadProjects();
+    fetchAllAdminProjects()
+      .then(setProjects)
+      .catch((err) => console.error("Failed to load projects:", err))
+      .finally(() => setLoading(false));
   }, []);
 
   const categories = useMemo(() => {
@@ -213,10 +205,10 @@ export default function AdminProjectsPage() {
 
   if (loading) {
     return (
-      <div className="flex h-96 items-center justify-center font-mono text-sm text-[#18181b]">
+      <div className="flex h-96 items-center justify-center font-mono text-sm text-ink">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#18181b] border-t-transparent" />
-          <span className="text-[#71717a]">Loading project records...</span>
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-ink border-t-transparent" />
+          <span className="text-muted">Loading project records...</span>
         </div>
       </div>
     );
@@ -225,15 +217,15 @@ export default function AdminProjectsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e5e5ea] pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
         <div>
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#71717a]">
+          <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
             Portfolio Content Management
           </span>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-[#18181b]">
+          <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-ink">
             Projects Directory
           </h1>
-          <p className="mt-1 text-xs text-[#71717a]">
+          <p className="mt-1 text-xs text-muted">
             Add, update, or remove portfolio projects displayed on the public site.
           </p>
         </div>
@@ -241,14 +233,14 @@ export default function AdminProjectsPage() {
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="flex items-center gap-2 rounded-xl bg-[#18181b] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-black transition-all cursor-pointer shadow-sm"
+          className="flex items-center gap-2 rounded-xl bg-ink px-4 py-2 font-mono text-xs font-bold text-canvas hover:bg-ink/85 transition-all cursor-pointer shadow-sm"
         >
           <span>+ Add New Project</span>
         </button>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e5e5ea] bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm">
         <div className="flex flex-1 flex-wrap items-center gap-3 w-full">
           {/* Search Input */}
           <div className="w-full sm:w-auto sm:min-w-[240px] flex-1">
@@ -257,7 +249,7 @@ export default function AdminProjectsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search projects, categories, technologies..."
-              className="w-full rounded-xl border border-[#e5e5ea] bg-[#f9f9fb] px-3.5 py-2 font-mono text-xs text-[#18181b] placeholder-[#a1a1aa] focus:border-[#18181b] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-line bg-raised px-3.5 py-2 font-mono text-xs text-ink placeholder-muted focus:border-ink focus:bg-surface focus:outline-none"
             />
           </div>
 
@@ -265,7 +257,7 @@ export default function AdminProjectsPage() {
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="w-full sm:w-auto rounded-xl border border-[#e5e5ea] bg-[#f9f9fb] px-3.5 py-2 font-mono text-xs text-[#18181b] focus:border-[#18181b] focus:outline-none"
+            className="w-full sm:w-auto rounded-xl border border-line bg-raised px-3.5 py-2 font-mono text-xs text-ink focus:border-ink focus:outline-none"
           >
             {categories.map((c) => (
               <option key={c} value={c}>
@@ -275,26 +267,26 @@ export default function AdminProjectsPage() {
           </select>
 
           {/* Featured Toggle Checkbox */}
-          <label className="flex items-center gap-2 font-mono text-xs text-[#71717a] cursor-pointer">
+          <label className="flex items-center gap-2 font-mono text-xs text-muted cursor-pointer">
             <input
               type="checkbox"
               checked={featuredOnly}
               onChange={(e) => setFeaturedOnly(e.target.checked)}
-              className="accent-[#18181b]"
+              className="accent-ink"
             />
             <span>Featured Only</span>
           </label>
         </div>
 
-        <span className="font-mono text-xs text-[#a1a1aa]">
+        <span className="font-mono text-xs text-muted">
           Showing {filteredProjects.length} of {projects.length}
         </span>
       </div>
 
       {/* Projects List / Table */}
       {filteredProjects.length === 0 ? (
-        <div className="rounded-2xl border border-[#e5e5ea] bg-white p-12 text-center font-mono shadow-sm">
-          <p className="text-sm text-[#71717a]">No projects match your search criteria.</p>
+        <div className="rounded-2xl border border-line bg-surface p-12 text-center font-mono shadow-sm">
+          <p className="text-sm text-muted">No projects match your search criteria.</p>
           <button
             type="button"
             onClick={() => {
@@ -302,7 +294,7 @@ export default function AdminProjectsPage() {
               setSelectedCategory("All");
               setFeaturedOnly(false);
             }}
-            className="mt-3 rounded-xl border border-[#e5e5ea] bg-[#f9f9fb] px-3.5 py-1.5 text-xs text-[#18181b] hover:bg-[#f4f4f6]"
+            className="mt-3 rounded-xl border border-line bg-raised px-3.5 py-1.5 text-xs text-ink hover:bg-raised"
           >
             Reset Filters
           </button>
@@ -312,29 +304,29 @@ export default function AdminProjectsPage() {
           {filteredProjects.map((project) => (
             <div
               key={project.id}
-              className="rounded-2xl border border-[#e5e5ea] bg-white p-5 shadow-sm transition-all hover:border-[#d4d4d8]"
+              className="rounded-2xl border border-line bg-surface p-5 shadow-sm transition-all hover:border-line-strong"
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-3">
-                    <span className="rounded-md border border-[#e5e5ea] bg-[#f4f4f6] px-2 py-0.5 font-mono text-xs font-bold text-[#18181b]">
+                    <span className="rounded-md border border-line bg-raised px-2 py-0.5 font-mono text-xs font-bold text-ink">
                       PROJ-{project.number}
                     </span>
-                    <span className="font-mono text-xs text-[#71717a]">
+                    <span className="font-mono text-xs text-muted">
                       {project.category}
                     </span>
                     {project.featured && (
-                      <span className="rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-mono text-[10px] px-2 py-0.5 font-bold">
+                      <span className="rounded-md bg-warn-soft border border-warn/35 text-warn font-mono text-[10px] px-2 py-0.5 font-bold">
                         ★ FEATURED
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-lg font-bold text-[#18181b]">
+                  <h3 className="text-lg font-bold text-ink">
                     {project.title}
                   </h3>
 
-                  <p className="max-w-3xl text-xs sm:text-sm text-[#71717a] leading-relaxed">
+                  <p className="max-w-3xl text-xs sm:text-sm text-muted leading-relaxed">
                     {project.description}
                   </p>
                 </div>
@@ -346,8 +338,8 @@ export default function AdminProjectsPage() {
                     onClick={() => handleToggleFeatured(project)}
                     className={`rounded-xl border px-3 py-1.5 transition-colors cursor-pointer ${
                       project.featured
-                        ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
-                        : "border-[#e5e5ea] bg-white text-[#71717a] hover:text-[#18181b] hover:bg-[#f4f4f6]"
+                        ? "border-warn/35 bg-warn-soft text-warn hover:bg-warn-soft"
+                        : "border-line bg-surface text-muted hover:text-ink hover:bg-raised"
                     }`}
                   >
                     {project.featured ? "★ Unfeature" : "☆ Feature"}
@@ -356,7 +348,7 @@ export default function AdminProjectsPage() {
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(project)}
-                    className="rounded-xl border border-[#e5e5ea] bg-[#f9f9fb] px-3 py-1.5 text-[#18181b] hover:bg-[#f4f4f6] transition-colors cursor-pointer"
+                    className="rounded-xl border border-line bg-raised px-3 py-1.5 text-ink hover:bg-raised transition-colors cursor-pointer"
                   >
                     ✏️ Edit
                   </button>
@@ -364,7 +356,7 @@ export default function AdminProjectsPage() {
                   <button
                     type="button"
                     onClick={() => setDeletingProject(project)}
-                    className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-rose-600 hover:bg-rose-100 transition-colors cursor-pointer"
+                    className="rounded-xl border border-danger/35 bg-danger-soft px-3 py-1.5 text-danger hover:bg-danger-soft transition-colors cursor-pointer"
                   >
                     🗑️ Delete
                   </button>
@@ -372,25 +364,25 @@ export default function AdminProjectsPage() {
               </div>
 
               {/* Technologies & External links */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#f0f0f2] pt-3 font-mono text-xs">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 font-mono text-xs">
                 <div className="flex flex-wrap gap-1.5">
                   {project.technologies?.map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-md border border-[#e5e5ea] bg-[#f9f9fb] px-2 py-0.5 text-[11px] text-[#71717a]"
+                      className="rounded-md border border-line bg-raised px-2 py-0.5 text-[11px] text-muted"
                     >
                       #{tech}
                     </span>
                   ))}
                 </div>
 
-                <div className="flex items-center gap-4 text-[#71717a]">
+                <div className="flex items-center gap-4 text-muted">
                   {project.github && (
                     <a
                       href={project.github}
                       target="_blank"
                       rel="noreferrer"
-                      className="hover:text-[#18181b] transition-colors"
+                      className="hover:text-ink transition-colors"
                     >
                       GitHub ↗
                     </a>
@@ -400,7 +392,7 @@ export default function AdminProjectsPage() {
                       href={project.demo}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[#18181b] font-medium hover:underline"
+                      className="text-ink font-medium hover:underline"
                     >
                       Live Demo ↗
                     </a>
@@ -415,24 +407,24 @@ export default function AdminProjectsPage() {
       {/* Add / Edit Project Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-4 backdrop-blur-sm">
-          <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#e5e5ea] bg-white p-5 sm:p-7 shadow-2xl">
+          <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-surface p-5 sm:p-7 shadow-2xl">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="absolute top-4 right-4 text-[#71717a] hover:text-[#18181b]"
+              className="absolute top-4 right-4 text-muted hover:text-ink"
             >
               ✕
             </button>
 
-            <span className="font-mono text-xs uppercase tracking-wider text-[#71717a]">
+            <span className="font-mono text-xs uppercase tracking-wider text-muted">
               {editingId ? "Modify Record" : "New Record"}
             </span>
-            <h2 className="mt-1 text-xl font-bold text-[#18181b]">
+            <h2 className="mt-1 text-xl font-bold text-ink">
               {editingId ? "Edit Project" : "Create New Project"}
             </h2>
 
             {formError && (
-              <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 font-mono text-xs text-rose-700">
+              <div className="mt-4 rounded-xl border border-danger/35 bg-danger-soft p-3 font-mono text-xs text-danger">
                 {formError}
               </div>
             )}
@@ -440,7 +432,7 @@ export default function AdminProjectsPage() {
             <form onSubmit={handleSave} className="mt-6 space-y-4 font-mono text-xs">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-[#71717a]">Project Number</label>
+                  <label className="mb-1.5 block text-muted">Project Number</label>
                   <input
                     type="text"
                     value={formData.number}
@@ -449,12 +441,12 @@ export default function AdminProjectsPage() {
                     }
                     placeholder="01"
                     required
-                    className="w-full rounded-xl border border-[#e5e5ea] bg-[#f9f9fb] px-3.5 py-2.5 text-sm text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-line bg-raised px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[#71717a]">Category</label>
+                  <label className="mb-1.5 block text-muted">Category</label>
                   <input
                     type="text"
                     value={formData.category}
@@ -463,13 +455,13 @@ export default function AdminProjectsPage() {
                     }
                     placeholder="Full-Stack, Web Application, DevOps, etc."
                     required
-                    className="w-full rounded-xl border border-[#e5e5ea] bg-[#f9f9fb] px-3.5 py-2.5 text-sm text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-line bg-raised px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[#71717a]">Project Title</label>
+                <label className="mb-1.5 block text-muted">Project Title</label>
                 <input
                   type="text"
                   value={formData.title}
@@ -478,12 +470,12 @@ export default function AdminProjectsPage() {
                   }
                   placeholder="e.g. RoadAware"
                   required
-                  className="w-full rounded-xl border border-[#e5e5ea] bg-[#f9f9fb] px-3.5 py-2.5 text-sm text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-line bg-raised px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[#71717a]">Description</label>
+                <label className="mb-1.5 block text-muted">Description</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) =>
@@ -492,12 +484,12 @@ export default function AdminProjectsPage() {
                   placeholder="A detailed explanation of the project, features, and engineering architecture..."
                   rows={3}
                   required
-                  className="w-full rounded-xl border border-[#e5e5ea] bg-[#f9f9fb] px-3.5 py-2.5 text-sm text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-line bg-raised px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[#71717a]">
+                <label className="mb-1.5 block text-muted">
                   Technologies (comma separated)
                 </label>
                 <input
@@ -507,13 +499,13 @@ export default function AdminProjectsPage() {
                     setFormData({ ...formData, technologies: e.target.value })
                   }
                   placeholder="React, Next.js, Node.js, Leaflet, Docker"
-                  className="w-full rounded-xl border border-[#e5e5ea] bg-[#f9f9fb] px-3.5 py-2.5 text-sm text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-line bg-raised px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
                 />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-[#71717a]">GitHub URL</label>
+                  <label className="mb-1.5 block text-muted">GitHub URL</label>
                   <input
                     type="url"
                     value={formData.github}
@@ -521,12 +513,12 @@ export default function AdminProjectsPage() {
                       setFormData({ ...formData, github: e.target.value })
                     }
                     placeholder="https://github.com/..."
-                    className="w-full rounded-xl border border-[#e5e5ea] bg-[#f9f9fb] px-3.5 py-2.5 text-sm text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-line bg-raised px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[#71717a]">Live Demo URL</label>
+                  <label className="mb-1.5 block text-muted">Live Demo URL</label>
                   <input
                     type="url"
                     value={formData.demo}
@@ -534,14 +526,14 @@ export default function AdminProjectsPage() {
                       setFormData({ ...formData, demo: e.target.value })
                     }
                     placeholder="https://..."
-                    className="w-full rounded-xl border border-[#e5e5ea] bg-[#f9f9fb] px-3.5 py-2.5 text-sm text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-line bg-raised px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[#71717a]">
-                  Preview Image URL / Path (e.g. /projects/portfolio.svg)
+                <label className="mb-1.5 block text-muted">
+                  Preview Image URL / Path (e.g. /projects/portfolio.jpg)
                 </label>
                 <input
                   type="text"
@@ -549,49 +541,49 @@ export default function AdminProjectsPage() {
                   onChange={(e) =>
                     setFormData({ ...formData, image: e.target.value })
                   }
-                  placeholder="/projects/portfolio.svg or https://..."
-                  className="w-full rounded-xl border border-[#e5e5ea] bg-[#f9f9fb] px-3.5 py-2.5 text-sm text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none"
+                  placeholder="/projects/portfolio.jpg or https://..."
+                  className="w-full rounded-xl border border-line bg-raised px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
                 />
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-                <label className="flex items-center gap-2 cursor-pointer text-[#18181b]">
+                <label className="flex items-center gap-2 cursor-pointer text-ink">
                   <input
                     type="checkbox"
                     checked={formData.featured}
                     onChange={(e) =>
                       setFormData({ ...formData, featured: e.target.checked })
                     }
-                    className="accent-[#18181b]"
+                    className="accent-ink"
                   />
                   <span>Feature on Portfolio Homepage</span>
                 </label>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[#71717a]">Display Order:</span>
+                  <span className="text-muted">Display Order:</span>
                   <input
                     type="number"
                     value={formData.order}
                     onChange={(e) =>
                       setFormData({ ...formData, order: Number(e.target.value) })
                     }
-                    className="w-16 rounded-lg border border-[#e5e5ea] bg-[#f9f9fb] px-2 py-1 text-center text-[#18181b]"
+                    className="w-16 rounded-lg border border-line bg-raised px-2 py-1 text-center text-ink"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 border-t border-[#f0f0f2] pt-4">
+              <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[#e5e5ea] bg-white px-4 py-2 text-[#71717a] hover:bg-[#f4f4f6] hover:text-[#18181b]"
+                  className="rounded-xl border border-line bg-surface px-4 py-2 text-muted hover:bg-raised hover:text-ink"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-[#18181b] px-5 py-2 font-bold text-white hover:bg-black disabled:opacity-50 cursor-pointer shadow-sm"
+                  className="rounded-xl bg-ink px-5 py-2 font-bold text-canvas hover:bg-ink/85 disabled:opacity-50 cursor-pointer shadow-sm"
                 >
                   {saving ? "Saving..." : editingId ? "Update Project" : "Create Project"}
                 </button>
@@ -604,14 +596,14 @@ export default function AdminProjectsPage() {
       {/* Delete Confirmation Modal */}
       {deletingProject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 shadow-2xl">
-            <span className="font-mono text-xs text-rose-600 uppercase tracking-wider font-bold">
+          <div className="relative w-full max-w-md rounded-2xl border border-danger/35 bg-surface p-6 shadow-2xl">
+            <span className="font-mono text-xs text-danger uppercase tracking-wider font-bold">
               ⚠️ Permanent Action
             </span>
-            <h3 className="mt-2 text-lg font-bold text-[#18181b]">
+            <h3 className="mt-2 text-lg font-bold text-ink">
               Delete &quot;{deletingProject.title}&quot;?
             </h3>
-            <p className="mt-2 text-xs text-[#71717a]">
+            <p className="mt-2 text-xs text-muted">
               This project record will be permanently deleted from the database and removed from the public portfolio.
             </p>
 
@@ -619,7 +611,7 @@ export default function AdminProjectsPage() {
               <button
                 type="button"
                 onClick={() => setDeletingProject(null)}
-                className="rounded-xl border border-[#e5e5ea] bg-white px-4 py-2 text-[#71717a] hover:bg-[#f4f4f6]"
+                className="rounded-xl border border-line bg-surface px-4 py-2 text-muted hover:bg-raised"
               >
                 Cancel
               </button>

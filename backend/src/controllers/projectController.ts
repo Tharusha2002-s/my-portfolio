@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import prisma from "../lib/prisma";
+import { parseOptionalUrl } from "../lib/http";
 
 export const getProjects = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -93,16 +94,26 @@ export const createProject = async (req: Request, res: Response): Promise<void> 
       description,
       technologies,
       category,
+      image,
       github,
       demo,
       featured,
       order,
     } = req.body;
 
-    if (!title || !description || !category) {
+    if (![title, description, category].every((value) => typeof value === "string" && value.trim())) {
       res.status(400).json({
         success: false,
         error: "Title, description, and category are required fields.",
+      });
+      return;
+    }
+
+    const links = { github: parseOptionalUrl(github), demo: parseOptionalUrl(demo), image: parseOptionalUrl(image, true) };
+    if (Object.values(links).includes(undefined)) {
+      res.status(400).json({
+        success: false,
+        error: "GitHub, demo and image links must be full http(s) addresses.",
       });
       return;
     }
@@ -131,15 +142,16 @@ export const createProject = async (req: Request, res: Response): Promise<void> 
 
     const newProject = await prisma.project.create({
       data: {
-        number: projectNumber,
+        number: String(projectNumber),
         title: title.trim(),
         description: description.trim(),
         technologies: techString,
         category: category.trim(),
-        github: github ? github.trim() : null,
-        demo: demo ? demo.trim() : null,
+        image: links.image,
+        github: links.github,
+        demo: links.demo,
         featured: featured !== undefined ? Boolean(featured) : true,
-        order: order !== undefined ? Number(order) : 0,
+        order: Math.trunc(Number(order)) || 0,
       },
     });
 
@@ -176,6 +188,7 @@ export const updateProject = async (req: Request, res: Response): Promise<void> 
       description,
       technologies,
       category,
+      image,
       github,
       demo,
       featured,
@@ -191,16 +204,26 @@ export const updateProject = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
+    const links = { github: parseOptionalUrl(github), demo: parseOptionalUrl(demo), image: parseOptionalUrl(image, true) };
+    if (Object.values(links).includes(undefined)) {
+      res.status(400).json({
+        success: false,
+        error: "GitHub, demo and image links must be full http(s) addresses.",
+      });
+      return;
+    }
+
     const updateData: Record<string, unknown> = {};
 
     if (number !== undefined) updateData.number = String(number).trim();
     if (title !== undefined) updateData.title = String(title).trim();
     if (description !== undefined) updateData.description = String(description).trim();
     if (category !== undefined) updateData.category = String(category).trim();
-    if (github !== undefined) updateData.github = github ? String(github).trim() : null;
-    if (demo !== undefined) updateData.demo = demo ? String(demo).trim() : null;
+    if (github !== undefined) updateData.github = links.github;
+    if (demo !== undefined) updateData.demo = links.demo;
+    if (image !== undefined) updateData.image = links.image;
     if (featured !== undefined) updateData.featured = Boolean(featured);
-    if (order !== undefined) updateData.order = Number(order);
+    if (order !== undefined) updateData.order = Math.trunc(Number(order)) || 0;
 
     if (technologies !== undefined) {
       if (Array.isArray(technologies)) {

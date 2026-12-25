@@ -8,6 +8,7 @@ import {
   getCurrentAdmin,
   setAuthSession,
   clearAuthSession,
+  SESSION_EXPIRED_EVENT,
   fetchCurrentAdminProfile,
   adminLogin as apiAdminLogin,
 } from "@/utils/api";
@@ -69,6 +70,15 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       isMounted = false;
     };
+  }, []);
+
+  useEffect(() => {
+    const handleExpired = () => {
+      setToken(null);
+      setUser(null);
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired);
   }, []);
 
   useEffect(() => {

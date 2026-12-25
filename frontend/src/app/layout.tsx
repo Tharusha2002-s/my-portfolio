@@ -1,18 +1,26 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Geist_Mono, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import CommandPalette from "@/components/ui/CommandPalette";
 import ScrollToTop from "@/components/ui/ScrollToTop";
-import SmoothScrollHandler from "@/components/ui/SmoothScrollHandler";
+import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
+import { THEME_SCRIPT } from "@/utils/theme";
+
+const instrument = Instrument_Sans({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-instrument",
+});
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
+
+const TITLE = "Tharusha Sangeeth | Full-Stack Developer";
 
 export const metadata: Metadata = {
-  title: {
-    default: "Tharusha Sangeeth | Software Engineer & Full-Stack Developer",
-    template: "%s | Tharusha Sangeeth",
-  },
-  description:
-    "Personal portfolio of Tharusha Sangeeth — Software Engineering undergraduate, full-stack developer, and cloud enthusiast building scalable, modern web applications.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: TITLE, template: "%s | Tharusha Sangeeth" },
+  description: SITE_DESCRIPTION,
   keywords: [
     "Tharusha Sangeeth",
     "Software Engineer",
@@ -28,49 +36,51 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://tharusha.dev",
-    title: "Tharusha Sangeeth | Software Engineer",
-    description:
-      "Full-stack developer building scalable web applications with clean architecture and modern UX.",
-    siteName: "Tharusha Sangeeth Portfolio",
+    title: TITLE,
+    description: SITE_DESCRIPTION,
+    siteName: "Tharusha Sangeeth",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Tharusha Sangeeth | Software Engineer",
-    description:
-      "Software Engineering undergraduate and full-stack developer portfolio.",
-    creator: "@Tharusha20-s",
-  },
+  twitter: { card: "summary_large_image", title: TITLE, description: SITE_DESCRIPTION },
   icons: {
     icon: [
       { url: "/logo.svg", type: "image/svg+xml" },
-      { url: "/logo.png", type: "image/png" }
+      { url: "/logo.png", type: "image/png" },
     ],
-    shortcut: "/logo.svg",
     apple: "/logo.png",
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f6f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c1018" },
+  ],
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="light scroll-smooth" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <body
-        suppressHydrationWarning
-        className="bg-[#f4f4f6] text-[#18181b] font-sans antialiased min-h-screen selection:bg-black/10 selection:text-black"
-      >
+    <html
+      lang="en"
+      data-theme="dark"
+      data-scroll-behavior="smooth"
+      className={`${instrument.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="min-h-screen font-sans antialiased">
+        <a
+          href="#main"
+          className="no-print btn btn-primary fixed left-4 top-3 z-[60] -translate-y-20 focus-visible:translate-y-0"
+        >
+          Skip to content
+        </a>
         <Navbar />
-
         {children}
-
         <Footer />
-
         <CommandPalette />
         <ScrollToTop />
-        <SmoothScrollHandler />
       </body>
     </html>
   );

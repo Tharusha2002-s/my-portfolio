@@ -13,6 +13,7 @@ const router = Router();
 
 // Rate limiter: Max 5 inquiries per 15 minutes per IP to prevent bot spam
 const contactLimiter = createRateLimiter({
+  name: "contact",
   windowMs: 15 * 60 * 1000,
   max: 5,
   message: "Too many messages sent from this IP. Please wait 15 minutes before sending another inquiry.",

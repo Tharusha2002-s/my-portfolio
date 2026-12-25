@@ -1,245 +1,193 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { smoothScrollTo } from "@/utils/smoothScroll";
+import { GITHUB_URL, LINKEDIN_URL, SECTIONS } from "@/lib/site";
+import { ArrowOut, GitHubIcon, LinkedInIcon, SearchIcon } from "@/components/ui/Icons";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
-const navLinks = [
-  { label: "About", href: "/#about", sectionId: "about" },
-  { label: "Projects", href: "/#projects", sectionId: "projects" },
-  { label: "Services", href: "/#services", sectionId: "services" },
-  { label: "Skills", href: "/#skills", sectionId: "skills" },
-  { label: "Contact", href: "/#contact", sectionId: "contact" },
-];
-
-export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>("");
-  const pathname = usePathname();
+/** Tracks which home page section crosses the upper-middle of the screen. */
+function useActiveSection(enabled: boolean): string {
+  const [active, setActive] = useState("");
 
   useEffect(() => {
-    if (pathname?.startsWith("/admin")) return;
+    if (!enabled) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: "-35% 0px -64% 0px" }
+    );
+    for (const id of ["hero", ...SECTIONS.map((section) => section.id)]) {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    }
+    return () => observer.disconnect();
+  }, [enabled]);
 
-    let ticking = false;
+  return enabled ? active : "";
+}
 
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const scrollY = window.scrollY;
-          setScrolled(scrollY > 20);
+export default function Navbar() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const activeSection = useActiveSection(isHome);
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const listRef = useRef<HTMLUListElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-          if (pathname === "/") {
-            const isBottom =
-              window.innerHeight + scrollY >=
-              document.documentElement.scrollHeight - 80;
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-            if (isBottom) {
-              setActiveSection("contact");
-              ticking = false;
-              return;
-            }
-
-            if (scrollY < 180) {
-              setActiveSection("");
-              ticking = false;
-              return;
-            }
-
-            // In actual DOM sequence on the page:
-            const sections = ["services", "skills", "projects", "about", "contact"];
-            const threshold = window.innerHeight * 0.35;
-            let current = "";
-
-            for (const section of sections) {
-              const el = document.getElementById(section);
-              if (el) {
-                const rect = el.getBoundingClientRect();
-                if (rect.top <= threshold && rect.bottom >= 100) {
-                  current = section;
-                }
-              }
-            }
-            if (current) {
-              setActiveSection(current);
-            }
-          }
-          ticking = false;
-        });
-        ticking = true;
+  // Slide the indicator under the active link.
+  useEffect(() => {
+    const place = () => {
+      const indicator = indicatorRef.current;
+      if (!indicator) return;
+      const link = listRef.current?.querySelector<HTMLElement>(`[data-section="${activeSection}"]`);
+      indicator.style.opacity = link ? "1" : "0";
+      if (link) {
+        indicator.style.width = `${link.offsetWidth}px`;
+        indicator.style.transform = `translateX(${link.offsetLeft}px)`;
       }
     };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [activeSection]);
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [pathname]);
-
-  const handleLinkClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    link: (typeof navLinks)[0]
-  ) => {
-    if (link.sectionId && pathname === "/") {
-      e.preventDefault();
-      setActiveSection(link.sectionId);
-      if (menuOpen) {
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
         setMenuOpen(false);
-        setTimeout(() => {
-          smoothScrollTo(link.sectionId, 80);
-        }, 80);
-      } else {
-        smoothScrollTo(link.sectionId, 80);
+        menuButtonRef.current?.focus();
       }
-    } else {
-      setMenuOpen(false);
-    }
-  };
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
-  if (pathname?.startsWith("/admin")) {
-    return null;
-  }
+  if (pathname?.startsWith("/admin")) return null;
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-[#f4f4f6]/90 backdrop-blur-md border-b border-[#e5e5ea] shadow-sm py-3"
-          : "bg-transparent border-b border-transparent py-4 sm:py-5"
+      className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+        scrolled || menuOpen ? "border-line bg-canvas/90 backdrop-blur-md" : "border-transparent"
       }`}
     >
-      <div className="max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
-        {/* Brand / Logo */}
+      <div className="shell flex h-16 items-center justify-between gap-4">
         <Link
           href="/"
-          onClick={(e) => {
-            if (pathname === "/") {
-              e.preventDefault();
-              setActiveSection("");
-              smoothScrollTo("hero", 0);
-            }
-          }}
-          className="group flex items-center font-mono text-sm sm:text-base tracking-widest font-bold select-none text-[#18181b] transition-opacity hover:opacity-80"
+          onClick={closeMenu}
+          className="flex min-h-11 items-center text-lg font-semibold tracking-tight text-ink"
         >
-          THARUSHA
+          Tharusha Sangeeth
         </Link>
 
-        {/* Right Side: Clean Typographic Links (Matches reference image) */}
-        <nav className="hidden md:flex items-center gap-5 text-xs sm:text-sm font-medium text-[#71717a]">
-          <a
-            href="https://www.linkedin.com/in/tharusha-sangeeth-3b2665306/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#18181b] transition-colors"
-          >
-            LinkedIn
-          </a>
-          <span className="text-[#d4d4d8]">/</span>
-          <a
-            href="https://github.com/Tharusha2002-s"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#18181b] transition-colors"
-          >
-            GitHub
-          </a>
-          <span className="text-[#d4d4d8]">/</span>
-          {navLinks.map((link, idx) => {
-            const isActive =
-              pathname === "/" && activeSection === link.sectionId;
-            return (
-              <span key={link.label} className="flex items-center gap-5">
+        <nav aria-label="Main" className="relative hidden lg:block">
+          <ul ref={listRef} className="flex">
+            {SECTIONS.map((section) => (
+              <li key={section.id}>
                 <Link
-                  href={link.href}
-                  onClick={(e) => handleLinkClick(e, link)}
-                  className={`transition-colors ${
-                    isActive
-                      ? "text-[#18181b] font-semibold"
-                      : "hover:text-[#18181b]"
+                  href={`/#${section.id}`}
+                  data-section={section.id}
+                  aria-current={activeSection === section.id ? "true" : undefined}
+                  className={`block px-3.5 py-2.5 text-[0.9375rem] font-medium transition-colors ${
+                    activeSection === section.id ? "text-ink" : "text-muted hover:text-ink"
                   }`}
                 >
-                  {link.label}
+                  {section.label}
                 </Link>
-                {idx < navLinks.length - 1 && (
-                  <span className="text-[#d4d4d8]">/</span>
-                )}
-              </span>
-            );
-          })}
+              </li>
+            ))}
+          </ul>
+          <span
+            ref={indicatorRef}
+            aria-hidden="true"
+            className="absolute bottom-0 left-0 h-0.5 origin-left rounded-full bg-accent opacity-0 transition-[transform,width,opacity] duration-300 ease-out-soft"
+          />
         </nav>
 
-        {/* Mobile Menu Button */}
-        <div className="flex md:hidden items-center">
+        <div className="flex items-center gap-1">
           <button
             type="button"
-            className="p-2 text-[#52525b] hover:text-[#18181b] transition-colors"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle navigation menu"
+            onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
+            aria-label="Search the site"
+            title="Search (Ctrl K)"
+            className="icon-btn"
           >
-            {menuOpen ? (
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
-            ) : (
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            )}
+            <SearchIcon />
+          </button>
+          <ThemeToggle />
+          <Link href="/resume" className="btn btn-quiet ml-2 hidden min-h-10! lg:inline-flex">
+            Résumé
+          </Link>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            className="icon-btn text-ink! lg:hidden"
+          >
+            <span className="relative block h-3 w-5" aria-hidden="true">
+              <span className={`absolute left-0 top-0 h-0.5 w-5 rounded bg-current transition-transform duration-300 ${menuOpen ? "translate-y-[5px] rotate-45" : ""}`} />
+              <span className={`absolute bottom-0 left-0 h-0.5 w-5 rounded bg-current transition-transform duration-300 ${menuOpen ? "-translate-y-[5px] -rotate-45" : ""}`} />
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {menuOpen && (
-        <div className="md:hidden border-b border-[#e5e5ea] bg-white/98 backdrop-blur-xl px-6 py-6 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
-          <nav className="flex flex-col gap-3">
-            {navLinks.map((link) => {
-              const isActive =
-                pathname === "/" && activeSection === link.sectionId;
-              return (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  onClick={(e) => handleLinkClick(e, link)}
-                  className={`py-2 text-base font-medium transition-colors ${
-                    isActive
-                      ? "text-[#18181b] font-semibold"
-                      : "text-[#52525b] hover:text-[#18181b]"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-
-            <div className="mt-4 pt-4 border-t border-[#e5e5ea] flex flex-col gap-3">
-              <a
-                href="https://www.linkedin.com/in/tharusha-sangeeth-3b2665306/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm font-medium text-[#52525b] hover:text-[#18181b]"
-              >
-                LinkedIn ↗
-              </a>
-              <a
-                href="https://github.com/Tharusha2002-s"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm font-medium text-[#52525b] hover:text-[#18181b]"
-              >
-                GitHub ↗
-              </a>
-              <Link
-                href="/resume"
-                onClick={() => setMenuOpen(false)}
-                className="mt-2 text-center bg-[#18181b] text-white py-2.5 rounded-full font-medium text-xs hover:bg-black transition-colors"
-              >
-                View Full Resume ↗
+      <div
+        id="mobile-menu"
+        inert={!menuOpen}
+        className={`grid transition-[grid-template-rows,visibility] duration-300 ease-out-soft lg:hidden ${
+          menuOpen ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <nav aria-label="Mobile" className="shell max-h-[calc(100dvh-4rem)] overflow-y-auto pb-6">
+            <ul>
+              {SECTIONS.map((section) => (
+                <li key={section.id} className="border-b border-line">
+                  <Link
+                    href={`/#${section.id}`}
+                    onClick={closeMenu}
+                    className={`flex min-h-14 items-center text-2xl font-semibold tracking-tight ${
+                      activeSection === section.id ? "text-accent" : "text-ink"
+                    }`}
+                  >
+                    {section.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 flex items-center gap-2">
+              <Link href="/resume" onClick={closeMenu} className="btn btn-primary flex-1">
+                View résumé
               </Link>
+              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="icon-btn"><GitHubIcon /></a>
+              <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="icon-btn"><LinkedInIcon /></a>
             </div>
+            <Link href="/blog" onClick={closeMenu} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-muted">
+              Blog <ArrowOut />
+            </Link>
           </nav>
         </div>
-      )}
+      </div>
     </header>
   );
 }

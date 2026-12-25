@@ -1,10 +1,12 @@
-export const API_BASE =
-  typeof window !== "undefined" && window.location.protocol === "https:" && (!process.env.NEXT_PUBLIC_API_URL || !process.env.NEXT_PUBLIC_API_URL.startsWith("https://"))
-    ? "/api"
-    : process.env.NEXT_PUBLIC_API_URL ||
-      (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1"
-        ? "/api"
-        : "http://localhost:5001/api");
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
+
+/** Browsers block plain-http calls from https pages, so fall back to this site's own /api proxy. */
+const isMixedContent =
+  typeof window !== "undefined" &&
+  window.location.protocol === "https:" &&
+  configuredApiUrl?.startsWith("http://");
+
+export const API_BASE = configuredApiUrl && !isMixedContent ? configuredApiUrl : "/api";
 
 export interface Project {
   id: string;
@@ -52,7 +54,7 @@ export const FALLBACK_PROJECTS: Project[] = [
       "A high-performance personal developer portfolio and containerized production cloud platform featuring Next.js 16, TypeScript, Tailwind CSS, Express API, PostgreSQL, and automated GitHub Actions CI/CD to Hetzner Cloud.",
     technologies: ["Next.js 16", "TypeScript", "Tailwind CSS", "Node.js", "Express", "PostgreSQL", "Docker", "Hetzner Cloud"],
     category: "Full-Stack",
-    image: "/projects/portfolio.svg",
+    image: "/projects/portfolio.jpg",
     github: "https://github.com/Tharusha2002-s/my-portfolio",
     demo: "https://tharushasangeeth.live",
     featured: true,
@@ -66,7 +68,7 @@ export const FALLBACK_PROJECTS: Project[] = [
       "TitanCore Construction is a full-stack MERN web application built for a luxury construction company. The project includes a modern public website and a secure admin dashboard for managing projects, galleries, and job applications.",
     technologies: ["React", "Node.js", "Express", "MongoDB", "Tailwind CSS", "JWT authentication"],
     category: "Full-Stack",
-    image: "/projects/titancore.svg",
+    image: "/projects/titancore.jpg",
     github: "https://github.com/Tharusha2002-s/TitanCore",
     demo: "https://www.titancore.me/",
     featured: true,
@@ -77,12 +79,12 @@ export const FALLBACK_PROJECTS: Project[] = [
     number: "03",
     title: "RoadAware AI",
     description:
-      "RoadAware a real-time road safety and hazard management platform designed to empower citizens to report road hazards and assist authorities in tracking and resolving infrastructure issues efficiently.",
+      "A real-time road safety and hazard management platform designed to empower citizens to report road hazards and assist authorities in tracking and resolving infrastructure issues efficiently.",
     technologies: ["React 19", "Vite", "JavaScript", "Tailwind CSS", "Leaflet Maps", "Recharts", "Node.js", "Express.js REST API", "MySQL 8"],
     category: "Full-Stack",
-    image: "/projects/roadaware.svg",
+    image: null,
     github: "https://github.com/Pathum-Piyumal/RoadAware",
-    demo: "https://www.titancore.me/",
+    demo: null,
     featured: true,
     order: 3,
   },
@@ -94,7 +96,7 @@ export const FALLBACK_PROJECTS: Project[] = [
       "A university event and community management platform designed for sports, student clubs, and campus organizations.",
     technologies: ["React", "TypeScript", "PostgreSQL", "JWT", "Express"],
     category: "Web Application",
-    image: "/projects/portfolio.svg",
+    image: null,
     github: "https://github.com/Tharusha2002-s",
     demo: null,
     featured: false,
@@ -156,6 +158,9 @@ export interface DashboardStats {
 // -------------------------------------------------------------
 // Authentication Tokens & Session Storage Utilities
 // -------------------------------------------------------------
+/** Fired when the API rejects the stored token, so the admin area can return to the login page. */
+export const SESSION_EXPIRED_EVENT = "admin-session-expired";
+
 const TOKEN_KEY = "tharusha_admin_session_token";
 const USER_KEY = "tharusha_admin_session_user";
 
@@ -184,8 +189,10 @@ export function setAuthSession(token: string, admin: AdminUser): void {
     localStorage.removeItem("tharusha_admin_user");
   } catch {}
 
-  // Session cookie (cleared when session ends)
-  document.cookie = `admin_token=${token}; path=/; SameSite=Lax`;
+  // Only a marker that lets proxy.ts redirect signed-out visitors; the token itself stays out of
+  // cookies, and the backend verifies it on every request.
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `admin_token=1; path=/; SameSite=Strict${secure}`;
 }
 
 export function clearAuthSession(): void {
@@ -243,7 +250,7 @@ export async function apiRequest<T = unknown>(
       // If token expired while navigating in admin, clear session
       if (window.location.pathname.startsWith("/admin") && window.location.pathname !== "/admin/login") {
         clearAuthSession();
-        window.location.href = "/admin/login?expired=true";
+        window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
       }
     }
     throw new Error(data.error || `HTTP error ${response.status}`);
@@ -255,31 +262,12 @@ export async function apiRequest<T = unknown>(
 // -------------------------------------------------------------
 // Public Endpoints
 // -------------------------------------------------------------
-export async function fetchPublicProjects(category?: string): Promise<Project[]> {
-  try {
-    const query = category && category !== "All" ? `?category=${encodeURIComponent(category)}` : "";
-    const res = await apiRequest<{ success: boolean; data: Project[] }>(`/projects${query}`, {
-      cache: "no-store",
-    });
-    if (res.data && res.data.length > 0) {
-      return res.data;
-    }
-    return category && category !== "All"
-      ? FALLBACK_PROJECTS.filter((p) => p.category === category)
-      : FALLBACK_PROJECTS;
-  } catch (err) {
-    console.warn("[API Warning]: Could not fetch remote projects, falling back to local data.", err);
-    return category && category !== "All"
-      ? FALLBACK_PROJECTS.filter((p) => p.category === category)
-      : FALLBACK_PROJECTS;
-  }
-}
-
 export async function submitContactMessage(payload: {
   name: string;
   email: string;
   subject: string;
   message: string;
+  website?: string;
 }): Promise<{ success: boolean; message: string }> {
   return await apiRequest<{ success: boolean; message: string }>("/contact", {
     method: "POST",
@@ -383,22 +371,9 @@ export async function deleteMessageRecord(id: string): Promise<void> {
   });
 }
 
-export async function fetchSkillsList(category?: string): Promise<Skill[]> {
-  try {
-    const query = category && category !== "All" ? `?category=${encodeURIComponent(category)}` : "";
-    const res = await apiRequest<{ success: boolean; data: Skill[] }>(`/skills${query}`);
-    if (res.data && res.data.length > 0) {
-      return res.data;
-    }
-    return category && category !== "All"
-      ? FALLBACK_SKILLS.filter((s) => s.category === category)
-      : FALLBACK_SKILLS;
-  } catch (err) {
-    console.warn("[API Warning]: Could not fetch remote skills, falling back to local data.", err);
-    return category && category !== "All"
-      ? FALLBACK_SKILLS.filter((s) => s.category === category)
-      : FALLBACK_SKILLS;
-  }
+export async function fetchAllAdminSkills(): Promise<Skill[]> {
+  const res = await apiRequest<{ success: boolean; data: Skill[] }>("/skills");
+  return res.data || [];
 }
 
 export async function createSkillRecord(data: Partial<Skill>): Promise<Skill> {

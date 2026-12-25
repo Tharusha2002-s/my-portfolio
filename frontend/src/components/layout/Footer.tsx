@@ -2,66 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
+
+const linkClass = "inline-flex min-h-11 items-center transition-colors hover:text-ink";
 
 export default function Footer() {
-  const pathname = usePathname();
-
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
-
-  if (pathname?.startsWith("/admin")) {
-    return null;
-  }
+  if (usePathname()?.startsWith("/admin")) return null;
 
   return (
-    <footer className="border-t border-[#e5e5ea] bg-[#f4f4f6] py-10 sm:py-12">
-      <div className="max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#71717a]">
-        
-        {/* Left: Copyright (Exact from reference image) */}
-        <div>
-          © {new Date().getFullYear()} Tharusha Sangeeth. All rights reserved.
-        </div>
-
-        {/* Right: Clean typographic social links */}
-        <div className="flex items-center gap-4 sm:gap-5 font-medium">
-          <a
-            href="https://www.linkedin.com/in/tharusha-sangeeth-3b2665306/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#18181b] transition-colors"
-          >
-            LinkedIn
-          </a>
-          <span className="text-[#d4d4d8]">/</span>
-          <a
-            href="https://github.com/Tharusha2002-s"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#18181b] transition-colors"
-          >
-            GitHub
-          </a>
-          <span className="text-[#d4d4d8]">/</span>
-          <Link
-            href="/resume"
-            className="hover:text-[#18181b] transition-colors"
-          >
-            Resume
-          </Link>
-          <span className="text-[#d4d4d8]">/</span>
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="hover:text-[#18181b] transition-colors"
-          >
-            Top ↑
-          </button>
-        </div>
-
+    <footer className="border-t border-line">
+      <div className="shell flex flex-col gap-3 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>© {new Date().getFullYear()} Tharusha Sangeeth. All rights reserved.</p>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
+          <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>LinkedIn</a>
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>GitHub</a>
+          <Link href="/resume" className={linkClass}>Résumé</Link>
+          <Link href="/blog" className={linkClass}>Blog</Link>
+        </nav>
       </div>
     </footer>
   );

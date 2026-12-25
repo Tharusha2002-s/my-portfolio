@@ -1,6 +1,6 @@
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
-import dotenv from "dotenv";
+import { env } from "./lib/env";
 import authRoutes from "./routes/authRoutes";
 import projectRoutes from "./routes/projectRoutes";
 import messageRoutes from "./routes/messageRoutes";
@@ -8,13 +8,13 @@ import statsRoutes from "./routes/statsRoutes";
 import skillRoutes from "./routes/skillRoutes";
 import prisma from "./lib/prisma";
 
-// Load environment variables from .env file
-dotenv.config();
-
 // Create Express application instance
 const app = express();
-const PORT = process.env.PORT || 5001;
-const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
+const PORT = env.port;
+
+// One reverse proxy (Nginx or Vercel) sits in front of the API; trust it for the client IP.
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
 
 // ==========================================
 // Middlewares
@@ -24,36 +24,27 @@ const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 app.use((req: Request, res: Response, next: NextFunction) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
-  res.setHeader("X-XSS-Protection", "1; mode=block");
+  res.setHeader("Strict-Transport-Security", "max-age=63072000");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   next();
 });
 
-// 1. Dynamic CORS to support local frontend development
+// 1. CORS: only the configured frontend, plus any localhost port during development
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps, curl, server-to-server)
       if (!origin) return callback(null, true);
-      // Allow localhost on ports 3000, 3001, etc., or configured FRONTEND_URL
-      if (
-        origin === FRONTEND_URL ||
-        origin.startsWith("http://localhost:") ||
-        origin.startsWith("http://127.0.0.1:")
-      ) {
-        return callback(null, true);
-      }
-      return callback(null, true); // Permissive for local portfolio dev
+      const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+      callback(null, env.allowedOrigins.includes(origin) || (!env.isProduction && isLocal));
     },
-    credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 
 // 2. Body Parsers
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "100kb" }));
 
 // 3. Request Logger (Development friendly)
 app.use((req: Request, res: Response, next: NextFunction) => {
@@ -85,11 +76,12 @@ app.get("/api/health", async (req: Request, res: Response) => {
       environment: process.env.NODE_ENV || "development",
     });
   } catch (dbErr) {
-    res.status(500).json({
+    // Connection errors can include the database host, so keep them in the server log.
+    console.error("[Health Check Error]:", dbErr);
+    res.status(503).json({
       status: "error",
       database: "disconnected",
       message: "Database ping failed.",
-      error: String(dbErr),
     });
   }
 });
@@ -134,7 +126,15 @@ app.use((req: Request, res: Response) => {
 });
 
 // Global Error Handler
-app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+app.use((err: Error & { status?: number }, req: Request, res: Response, next: NextFunction) => {
+  // Body-parser errors (malformed JSON, oversized payloads) are the caller's fault.
+  if (err.status && err.status >= 400 && err.status < 500) {
+    res.status(err.status).json({
+      success: false,
+      error: err.status === 413 ? "Request body is too large." : "Invalid request body.",
+    });
+    return;
+  }
   console.error("[Unhandled Server Error]:", err);
   res.status(500).json({
     success: false,

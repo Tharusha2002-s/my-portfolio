@@ -6,8 +6,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // Pooled connection used by the running API
+  directUrl = env("DIRECT_URL")   // Direct connection used by "prisma migrate"
 }
 
 
@@ -35,6 +36,7 @@ model Project {
   description  String
   technologies String   // JSON stringified array e.g. '["React","Node.js"]'
   category     String   // e.g. "Full-Stack", "Web Application"
+  image        String?  // Preview image: a path such as "/projects/app.jpg" or an https URL
   github       String?
   demo         String?
   featured     Boolean  @default(true)
@@ -80,4 +82,13 @@ model SiteConfig {
   key       String   @unique // e.g. "hero_status", "bio_summary", "resume_url"
   value     String
   updatedAt DateTime @updatedAt
+}
+
+// -------------------------------------------------------------
+// 6. Request counters for login and contact form rate limiting
+// -------------------------------------------------------------
+model RateLimit {
+  key     String @id // endpoint name + hashed IP address
+  count   Int
+  resetAt BigInt // Unix time in milliseconds
 }
