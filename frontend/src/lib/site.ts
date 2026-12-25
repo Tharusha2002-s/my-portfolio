@@ -12,12 +12,3 @@ export const SITE_DESCRIPTION =
 export const EMAIL = "tharushasangeeth034@gmail.com";
 export const GITHUB_URL = "https://github.com/Tharusha2002-s";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/tharusha-sangeeth-3b2665306/";
-
-/** In page order, so the navigation indicator always moves in the direction of scrolling. */
-export const SECTIONS = [
-  { id: "projects", label: "Projects" },
-  { id: "services", label: "Services" },
-  { id: "skills", label: "Skills" },
-  { id: "about", label: "About" },
-  { id: "contact", label: "Contact" },
-] as const;

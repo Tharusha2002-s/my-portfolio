@@ -1,18 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Instrument_Sans } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import CommandPalette from "@/components/ui/CommandPalette";
 import ScrollToTop from "@/components/ui/ScrollToTop";
+import SmoothScroll from "@/components/ui/SmoothScroll";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
-import { THEME_SCRIPT } from "@/utils/theme";
 
-const instrument = Instrument_Sans({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-instrument",
-});
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
 
 const TITLE = "Tharusha Sangeeth | Full-Stack Developer";
@@ -50,29 +46,15 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f6f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a1214" },
-  ],
-};
+export const viewport: Viewport = { themeColor: "#f7f7f7" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      data-theme="dark"
-      data-scroll-behavior="smooth"
-      className={`${instrument.variable} ${geistMono.variable}`}
-      suppressHydrationWarning
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
-      <body className="min-h-screen font-sans antialiased">
+    <html lang="en" data-scroll-behavior="smooth" className={`${geist.variable} ${geistMono.variable}`}>
+      <body className="font-sans antialiased min-h-screen">
         <a
           href="#main"
-          className="no-print btn btn-primary fixed left-4 top-3 z-[60] -translate-y-20 focus-visible:translate-y-0"
+          className="no-print fixed left-4 top-3 z-[60] -translate-y-20 bg-black px-5 py-2.5 text-sm font-medium text-white focus-visible:translate-y-0"
         >
           Skip to content
         </a>
@@ -81,6 +63,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Footer />
         <CommandPalette />
         <ScrollToTop />
+        <SmoothScroll />
       </body>
     </html>
   );

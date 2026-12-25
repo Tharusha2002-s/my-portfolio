@@ -90,20 +90,6 @@ export const FALLBACK_PROJECTS: Project[] = [
     featured: true,
     order: 3,
   },
-  {
-    id: "proj-3",
-    number: "04",
-    title: "UnityHub",
-    description:
-      "A university event and community management platform designed for sports, student clubs, and campus organizations.",
-    technologies: ["React", "TypeScript", "PostgreSQL", "JWT", "Express"],
-    category: "Web Application",
-    image: null,
-    github: "https://github.com/Tharusha2002-s",
-    demo: null,
-    featured: false,
-    order: 4,
-  },
 ];
 
 export const FALLBACK_SKILLS: Skill[] = [

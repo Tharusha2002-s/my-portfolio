@@ -1,47 +1,95 @@
-import type { CSSProperties } from "react";
-import DotField from "./DotField";
-import Portrait from "./Portrait";
-import StackExplorer from "./StackExplorer";
-import { ArrowDown } from "@/components/ui/Icons";
-import SocialLinks from "@/components/ui/SocialLinks";
-import type { Project } from "@/utils/api";
+"use client";
 
-const order = (i: number) => ({ "--i": i }) as CSSProperties;
+import type { CSSProperties, PointerEvent } from "react";
+import Image from "next/image";
+import { GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
 
-export default function Hero({ projects }: { projects: Project[] }) {
+const REACH = 260;
+
+interface HeroProps {
+  projectCount: number;
+  skillCount: number;
+}
+
+export default function Hero({ projectCount, skillCount }: HeroProps) {
+  // The greeting gains weight near the pointer and the portrait drifts slightly against it.
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const section = event.currentTarget;
+    section.style.setProperty("--drift", `${(0.5 - event.clientX / window.innerWidth) * 22}px`);
+    section.querySelectorAll<HTMLElement>("[data-letter]").forEach((letter) => {
+      const box = letter.getBoundingClientRect();
+      const distance = Math.hypot(event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2);
+      letter.style.fontWeight = String(Math.round(250 + 450 * Math.max(0, 1 - distance / REACH)));
+    });
+  };
+  const onPointerLeave = (event: PointerEvent<HTMLElement>) => {
+    event.currentTarget.style.removeProperty("--drift");
+    event.currentTarget.querySelectorAll<HTMLElement>("[data-letter]").forEach((letter) => {
+      letter.style.fontWeight = "";
+    });
+  };
+
+  const stats = [
+    { value: projectCount, label: "Projects built" },
+    { value: skillCount, label: "Technologies" },
+  ];
+
   return (
-    <section id="hero" className="relative isolate pb-16 pt-24 sm:pt-28 lg:pt-36">
-      <DotField />
-      <div className="shell grid items-center gap-x-16 gap-y-10 md:grid-cols-[1fr_15rem] lg:grid-cols-[1fr_19rem] lg:gap-x-24">
-        <div>
-          <h1 className="enter display text-[clamp(2.6rem,6.6vw,5.4rem)]" style={order(0)}>
-            I build web apps end to end, from <span className="text-accent">interface</span> to{" "}
-            <span className="text-second">server</span>.
-          </h1>
-          <p className="enter mt-6 max-w-[36rem] text-lg leading-relaxed sm:text-xl" style={order(1)}>
-            I&apos;m Tharusha Sangeeth, a Software Engineering undergraduate at Sabaragamuwa
-            University of Sri Lanka. I work across the full stack and I&apos;m learning AI and
-            machine learning with Python.
-          </p>
-          <div className="enter mt-8 flex flex-wrap items-center gap-3" style={order(2)}>
-            <a href="#projects" className="btn btn-primary">
-              See my projects <ArrowDown />
-            </a>
-            <SocialLinks />
-          </div>
-        </div>
-
-        <figure className="w-52 sm:w-60 md:w-full">
-          <Portrait />
-          <figcaption className="mt-3.5 flex items-center gap-2.5 text-[0.9375rem]">
-            <span className="size-2 shrink-0 rounded-full bg-ok" aria-hidden="true" />
-            Available for internships and projects
-          </figcaption>
-        </figure>
+    <section
+      id="hero"
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+      className="relative overflow-clip lg:h-svh lg:max-h-[62rem] lg:min-h-[40rem]"
+    >
+      {/* Side rail */}
+      <div aria-hidden="true" className="absolute inset-y-0 left-10 hidden w-5 flex-col items-center gap-6 pb-9 pt-32 text-sm text-muted lg:flex">
+        <span className="rotate-180 [writing-mode:vertical-rl]">Full-stack developer</span>
+        <span className="w-px flex-1 bg-line" />
+        <span className="rotate-180 [writing-mode:vertical-rl]">Sri Lanka</span>
       </div>
 
-      <div className="shell mt-14 lg:mt-20">
-        <StackExplorer projects={projects} />
+      <div className="relative z-10 flex flex-col px-5 pb-6 pt-26 sm:px-8 lg:pointer-events-none lg:h-full lg:pb-9 lg:pl-32 lg:pt-36 lg:*:pointer-events-auto lg:*:self-start">
+        <dl className="flex gap-10 sm:gap-14">
+          {stats.map(({ value, label }) => (
+            <div key={label} className="flex flex-col-reverse">
+              <dt className="mt-1 text-sm text-muted">{label}</dt>
+              <dd className="text-4xl font-light tracking-tight text-ink sm:text-5xl">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <h1 className="mt-10 text-ink lg:my-auto">
+          <span className="sr-only">Hello, I&apos;m Tharusha Sangeeth, a full-stack developer</span>
+          <span aria-hidden="true" className="-ml-[0.06em] block select-none text-[28vw] sm:text-[min(24vw,13rem)] lg:text-[clamp(7rem,15.5vw,16rem)] leading-[0.95] tracking-[-0.055em]">
+            {[..."Hello"].map((letter, index) => (
+              <span key={index} data-letter style={{ "--i": index } as CSSProperties} className="greeting-letter font-[250] transition-[font-weight] duration-300 ease-out">
+                {letter}
+              </span>
+            ))}
+          </span>
+          <span aria-hidden="true" className="hero-late mt-4 block max-w-[39vw] text-base sm:text-xl lg:max-w-72 xl:max-w-none">
+            — I&apos;m Tharusha Sangeeth, a <span className="whitespace-nowrap">full-stack</span> developer
+          </span>
+        </h1>
+
+        <div className="hero-late mt-6 flex flex-col items-start text-[0.9375rem] lg:mt-0 lg:flex-row lg:items-center lg:gap-x-7">
+          <a href="#projects" className="link-plain">Scroll down <span aria-hidden="true">↓</span></a>
+          <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="link-line">LinkedIn</a>
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="link-line">GitHub</a>
+        </div>
+      </div>
+
+      <div className="hero-portrait absolute bottom-0 right-0 w-[60vw] sm:w-[52vw] lg:right-[3vw] lg:w-[min(57vw,90svh,56rem)]">
+        <Image
+          src="/profile-cutout.webp"
+          alt="Portrait of Tharusha Sangeeth"
+          width={1016}
+          height={971}
+          preload
+          sizes="(max-width: 640px) 60vw, 57vw"
+          className="photo h-auto w-full"
+        />
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import PageTransition from "@/components/layout/PageTransition";
 import Hero from "@/components/home/Hero";
 import Projects from "@/components/home/Projects";
 import Services from "@/components/home/Services";
@@ -27,17 +28,19 @@ export default async function Home() {
   const [projects, skills] = await Promise.all([getProjects(), getSkills()]);
 
   return (
-    <main id="main">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
-      />
-      <Hero projects={projects} />
-      <Projects projects={projects} />
-      <Services />
-      <Skills skills={skills} projects={projects} />
-      <About />
-      <Contact />
-    </main>
+    <PageTransition>
+      <main id="main">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+        />
+        <Hero projectCount={projects.length} skillCount={skills.length} />
+        <Projects projects={projects} />
+        <Services />
+        <Skills skills={skills} />
+        <About />
+        <Contact />
+      </main>
+    </PageTransition>
   );
 }

@@ -237,7 +237,7 @@ export default function AdminMessagesPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
                   {msg.status === "UNREAD" && (
-                    <span className="h-2 w-2 rounded-full bg-warn-soft0 animate-ping" />
+                    <span className="h-2 w-2 rounded-full bg-amber-500 animate-ping" />
                   )}
                   <span className="font-bold text-sm text-ink">{msg.name}</span>
                   <span className="font-mono text-xs text-muted">

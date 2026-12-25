@@ -1,37 +1,32 @@
 const services = [
   {
-    title: "Web and full-stack apps",
+    title: "Web & full-stack apps",
     description: "Turning complex requirements into interactive Next.js, React and Express web applications.",
   },
   {
-    title: "Databases and APIs",
+    title: "Databases & APIs",
     description: "Designing clean relational schemas with PostgreSQL and Prisma ORM, served through RESTful APIs.",
   },
   {
-    title: "Cloud and DevOps",
+    title: "Cloud & DevOps",
     description: "Packaging apps in multi-stage Docker containers and shipping them through automated CI/CD pipelines.",
   },
   {
-    title: "AI and machine learning",
+    title: "AI & machine learning",
     description: "Developing predictive models, data pipelines and computer vision algorithms with Python.",
   },
 ];
 
 export default function Services() {
   return (
-    <section id="services" className="section border-t border-line">
-      <div className="shell grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.6fr]">
-        <h2 className="section-title lg:sticky lg:top-28 lg:self-start">What I can help you build</h2>
-        <ul>
-          {services.map((service) => (
-            <li
-              key={service.title}
-              className="reveal group grid gap-x-8 gap-y-2 border-t border-line py-7 transition-colors first:border-t-0 first:pt-1 sm:grid-cols-2"
-            >
-              <h3 className="text-xl font-semibold tracking-tight transition-colors group-hover:text-accent sm:text-2xl">
-                {service.title}
-              </h3>
-              <p className="leading-relaxed">{service.description}</p>
+    <section id="services" className="section">
+      <div className="shell">
+        <h2 className="title">Services</h2>
+        <ul className="mt-10 border-b border-line lg:mt-16">
+          {services.map(({ title, description }) => (
+            <li key={title} className="service grid items-center gap-x-12 gap-y-2 border-t border-line py-8 lg:grid-cols-[1.3fr_1fr] lg:py-10">
+              <h3 className="text-3xl font-light tracking-tight sm:text-4xl lg:text-5xl">{title}</h3>
+              <p className="leading-relaxed">{description}</p>
             </li>
           ))}
         </ul>

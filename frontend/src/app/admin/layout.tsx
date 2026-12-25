@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { AdminAuthProvider, useAdminAuth } from "./AdminAuthContext";
 import { checkServerHealth, fetchAdminMessages } from "@/utils/api";
 import { LogoIcon } from "@/components/ui/Logo";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const { user, logout, isAuthenticated, isLoading } = useAdminAuth();
@@ -143,9 +142,9 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
               <span
                 className={`h-2 w-2 rounded-full ${
                   apiOnline === true
-                    ? "bg-ok-soft0 shadow-[0_0_8px_rgba(16,185,129,0.5)]"
+                    ? "bg-emerald-500"
                     : apiOnline === false
-                    ? "bg-danger-soft0 shadow-[0_0_8px_rgba(244,63,94,0.5)]"
+                    ? "bg-rose-500"
                     : "bg-amber-400"
                 }`}
               />
@@ -254,7 +253,6 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <ThemeToggle />
             <Link
               href="/"
               target="_blank"
