@@ -56,9 +56,9 @@ function Palette({ onClose }: { onClose: () => void }) {
     { group: "Actions", title: "Open GitHub profile", run: () => void openInNewTab(GITHUB_URL) },
     { group: "Actions", title: "Open LinkedIn profile", run: () => void openInNewTab(LINKEDIN_URL) },
     { group: "Appearance", title: "Switch dark or light theme", run: toggleTheme },
-    { group: "Appearance", title: "Amber accent", hint: "Default", run: () => setAccent("amber") },
+    { group: "Appearance", title: "Jade accent", hint: "Default", run: () => setAccent("jade") },
     { group: "Appearance", title: "Cyan accent", run: () => setAccent("cyan") },
-    { group: "Appearance", title: "Emerald accent", run: () => setAccent("emerald") },
+    { group: "Appearance", title: "Amber accent", run: () => setAccent("amber") },
     { group: "Appearance", title: "Violet accent", run: () => setAccent("violet") },
   ];
 

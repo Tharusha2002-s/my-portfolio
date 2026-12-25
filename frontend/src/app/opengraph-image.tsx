@@ -11,11 +11,11 @@ export default async function OpenGraphImage() {
 
   return new ImageResponse(
     (
-      <div style={{ display: "flex", width: "100%", height: "100%", background: "#0c1018", color: "#eef1f7" }}>
+      <div style={{ display: "flex", width: "100%", height: "100%", background: "#0a1214", color: "#eff5f2" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flex: 1, padding: "0 64px" }}>
           <div style={{ fontSize: 76, lineHeight: 1.05, letterSpacing: -2 }}>Tharusha Sangeeth</div>
-          <div style={{ fontSize: 36, marginTop: 28, color: "#f5a65b" }}>Full-stack developer</div>
-          <div style={{ fontSize: 28, marginTop: 14, color: "#bcc5d6" }}>Next.js, Node.js, PostgreSQL, Docker</div>
+          <div style={{ fontSize: 36, marginTop: 28, color: "#86dcc3" }}>Full-stack developer</div>
+          <div style={{ fontSize: 28, marginTop: 14, color: "#bac9c7" }}>Next.js, Node.js, PostgreSQL, Docker</div>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- next/image does not run inside ImageResponse */}
         <img src={`data:image/jpeg;base64,${portrait}`} alt="" width={500} height={630} style={{ objectFit: "cover" }} />

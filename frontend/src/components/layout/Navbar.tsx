@@ -131,6 +131,8 @@ export default function Navbar() {
             <SearchIcon />
           </button>
           <ThemeToggle />
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" title="GitHub" className="icon-btn hidden! lg:inline-grid!"><GitHubIcon /></a>
+          <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn" className="icon-btn hidden! lg:inline-grid!"><LinkedInIcon /></a>
           <Link href="/resume" className="btn btn-quiet ml-2 hidden min-h-10! lg:inline-flex">
             Résumé
           </Link>

@@ -1,4 +1,4 @@
-export type Accent = "amber" | "cyan" | "emerald" | "violet";
+export type Accent = "jade" | "amber" | "cyan" | "violet";
 
 const THEME_KEY = "theme";
 const ACCENT_KEY = "accent";

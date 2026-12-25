@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+
 const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
 
 /** Browsers block plain-http calls from https pages, so fall back to this site's own /api proxy. */
@@ -49,23 +51,23 @@ export const FALLBACK_PROJECTS: Project[] = [
   {
     id: "proj-portfolio",
     number: "01",
-    title: "Developer Portfolio & DevOps Platform",
+    title: "Developer Portfolio",
     description:
-      "A high-performance personal developer portfolio and containerized production cloud platform featuring Next.js 16, TypeScript, Tailwind CSS, Express API, PostgreSQL, and automated GitHub Actions CI/CD to Hetzner Cloud.",
-    technologies: ["Next.js 16", "TypeScript", "Tailwind CSS", "Node.js", "Express", "PostgreSQL", "Docker", "Hetzner Cloud"],
+      "This site: a personal portfolio with an admin dashboard for managing projects, skills and messages. A Next.js frontend and Express API on PostgreSQL, packaged with Docker and checked by GitHub Actions on every push.",
+    technologies: ["Next.js 16", "TypeScript", "Tailwind CSS", "Node.js", "Express", "PostgreSQL", "Docker", "GitHub Actions"],
     category: "Full-Stack",
     image: "/projects/portfolio.jpg",
     github: "https://github.com/Tharusha2002-s/my-portfolio",
-    demo: "https://tharushasangeeth.live",
+    demo: SITE_URL,
     featured: true,
     order: 1,
   },
   {
     id: "proj-1",
     number: "02",
-    title: "TitanCore ERP",
+    title: "TitanCore Construction",
     description:
-      "TitanCore Construction is a full-stack MERN web application built for a luxury construction company. The project includes a modern public website and a secure admin dashboard for managing projects, galleries, and job applications.",
+      "A full-stack MERN web application built for a luxury construction company. The project includes a modern public website and a secure admin dashboard for managing projects, galleries, and job applications.",
     technologies: ["React", "Node.js", "Express", "MongoDB", "Tailwind CSS", "JWT authentication"],
     category: "Full-Stack",
     image: "/projects/titancore.jpg",
@@ -77,7 +79,7 @@ export const FALLBACK_PROJECTS: Project[] = [
   {
     id: "proj-2",
     number: "03",
-    title: "RoadAware AI",
+    title: "RoadAware",
     description:
       "A real-time road safety and hazard management platform designed to empower citizens to report road hazards and assist authorities in tracking and resolving infrastructure issues efficiently.",
     technologies: ["React 19", "Vite", "JavaScript", "Tailwind CSS", "Leaflet Maps", "Recharts", "Node.js", "Express.js REST API", "MySQL 8"],

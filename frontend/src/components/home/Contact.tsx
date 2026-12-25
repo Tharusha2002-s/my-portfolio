@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { GitHubIcon, LinkedInIcon } from "@/components/ui/Icons";
-import { EMAIL, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
+import SocialLinks from "@/components/ui/SocialLinks";
+import { EMAIL } from "@/lib/site";
 import { submitContactMessage } from "@/utils/api";
 
 const EMPTY = { name: "", email: "", subject: "", message: "", website: "" };
@@ -106,8 +106,7 @@ export default function Contact() {
             <button type="button" onClick={copyEmail} className="btn btn-quiet">
               <span aria-live="polite">{copyLabel}</span>
             </button>
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" className="icon-btn"><GitHubIcon /></a>
-            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" className="icon-btn"><LinkedInIcon /></a>
+            <SocialLinks />
           </div>
         </div>
 

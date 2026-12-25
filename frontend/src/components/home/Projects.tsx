@@ -1,20 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Image from "next/image";
+import { Fragment, useMemo, useState, type CSSProperties } from "react";
+import ProjectVisual from "./ProjectVisual";
 import { ArrowOut, GitHubIcon } from "@/components/ui/Icons";
 import TechIcon from "@/components/ui/TechIcon";
-import { toStackLayers } from "@/lib/tech";
 import type { Project } from "@/utils/api";
-
-/** Screenshots for known projects that have no image set in the admin dashboard. */
-function getProjectImage(project: Project): string | null {
-  if (project.image?.trim()) return project.image.trim();
-  const title = project.title.toLowerCase();
-  if (title.includes("portfolio")) return "/projects/portfolio.jpg";
-  if (title.includes("titancore")) return "/projects/titancore.jpg";
-  return null;
-}
 
 /** A GitHub address with only a username is a profile, not a repository. */
 function isGitHubProfile(url: string): boolean {
@@ -25,100 +15,48 @@ function isGitHubProfile(url: string): boolean {
   }
 }
 
-/** Stands in for a screenshot by drawing the project's own stack. */
-function StackPoster({ project }: { project: Project }) {
+function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
-    <div className="flex h-full flex-col justify-center gap-2 bg-raised p-5 sm:gap-2.5 sm:p-10" aria-hidden="true">
-      {toStackLayers(project.technologies).map((layer) => (
-        <div key={layer.name} className="flex items-center justify-between gap-4 rounded-lg border border-line-strong bg-surface px-4 py-2.5 sm:py-4">
-          <span className="font-semibold text-ink">{layer.name}</span>
-          <span className="flex flex-wrap justify-end gap-3 text-muted">
-            {layer.tech.map((tech) => (
-              <TechIcon key={tech} name={tech} className="size-5" />
-            ))}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function ProjectLinks({ project }: { project: Project }) {
-  return (
-    <div className="flex flex-wrap gap-3">
-      {project.demo && (
-        <a href={project.demo} target="_blank" rel="noopener noreferrer" aria-label={`Open live demo of ${project.title}`} className="btn btn-primary">
-          Live demo <ArrowOut />
-        </a>
-      )}
-      {project.github && (
-        <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} on GitHub`} className="btn btn-quiet">
-          <GitHubIcon className="size-[1.125rem]" />
-          {isGitHubProfile(project.github) ? "GitHub profile" : "Source code"}
-        </a>
-      )}
-    </div>
-  );
-}
-
-function FeaturedProject({ project }: { project: Project }) {
-  const image = getProjectImage(project);
-  const preview = (
-    <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-line bg-raised">
-      {image ? (
-        <Image
-          src={image}
-          alt={`Screenshot of ${project.title}`}
-          fill
-          sizes="(max-width: 1024px) 100vw, 700px"
-          unoptimized={!image.startsWith("/")}
-          className="object-cover object-top transition-transform duration-700 ease-out-soft group-hover:scale-[1.03]"
-        />
-      ) : (
-        <StackPoster project={project} />
-      )}
-    </div>
-  );
-
-  return (
-    <article id={`project-${project.id}`} className="reveal group grid items-center gap-x-12 gap-y-6 lg:grid-cols-[1.4fr_1fr]">
-      {project.demo && image ? (
-        <a href={project.demo} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
-          {preview}
-        </a>
-      ) : (
-        preview
-      )}
-      <div>
-        <p className="text-[0.9375rem] font-medium text-accent">{project.category}</p>
-        <h3 className="mt-1.5 text-[clamp(1.5rem,2.6vw,2.125rem)] font-semibold leading-tight tracking-tight">
+    <article
+      data-tone={index % 2 ? "second" : "accent"}
+      style={{ "--i": index } as CSSProperties}
+      className="project-card grid items-center gap-x-12 gap-y-7 p-5 sm:p-8 lg:min-h-[32rem] lg:grid-cols-[1fr_1.35fr] lg:p-11"
+    >
+      <div className="max-lg:order-last">
+        <p className="text-tone text-[0.9375rem] font-medium">{project.category}</p>
+        <h3 className="mt-2 text-[clamp(1.75rem,3.2vw,2.625rem)] font-semibold leading-[1.1] tracking-tight">
           {project.title}
         </h3>
         <p className="mt-4 leading-relaxed">{project.description}</p>
-        <ul aria-label="Technologies" className="mb-7 mt-5 flex flex-wrap gap-x-4 gap-y-2 text-[0.9375rem] text-muted">
+        <ul aria-label="Technologies" className="mt-6 flex flex-wrap gap-2">
           {project.technologies.map((tech) => (
-            <li key={tech} className="flex items-center gap-1.5">
-              <TechIcon name={tech} />
+            <li key={tech} className="flex min-h-8 items-center gap-1.5 rounded-lg bg-raised px-2.5 text-sm text-ink">
+              <TechIcon name={tech} className="size-3.5 text-tone" />
               {tech}
             </li>
           ))}
         </ul>
-        <ProjectLinks project={project} />
+        <div className="mt-8 flex flex-wrap gap-3">
+          {project.demo && (
+            <a href={project.demo} target="_blank" rel="noopener noreferrer" aria-label={`Live demo of ${project.title}`} className="btn btn-primary">
+              Live demo <ArrowOut />
+            </a>
+          )}
+          {project.github && (
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={isGitHubProfile(project.github) ? "GitHub profile" : `Source code of ${project.title}`}
+              className="btn btn-quiet"
+            >
+              <GitHubIcon className="size-[1.125rem]" />
+              {isGitHubProfile(project.github) ? "GitHub profile" : "Source code"}
+            </a>
+          )}
+        </div>
       </div>
-    </article>
-  );
-}
-
-function CompactProject({ project }: { project: Project }) {
-  return (
-    <article id={`project-${project.id}`} className="panel reveal flex flex-col items-start p-6 transition-colors hover:border-line-strong sm:p-8">
-      <p className="text-[0.9375rem] font-medium text-accent">{project.category}</p>
-      <h3 className="mt-1.5 text-2xl font-semibold tracking-tight">{project.title}</h3>
-      <p className="mt-3 leading-relaxed">{project.description}</p>
-      <p className="mb-6 mt-4 text-[0.9375rem] text-muted">{project.technologies.join(", ")}</p>
-      <div className="mt-auto">
-        <ProjectLinks project={project} />
-      </div>
+      <ProjectVisual project={project} />
     </article>
   );
 }
@@ -129,9 +67,9 @@ export default function Projects({ projects }: { projects: Project[] }) {
     () => ["All", ...new Set(projects.map((project) => project.category).filter(Boolean))],
     [projects]
   );
-  const visible = projects.filter((project) => category === "All" || project.category === category);
-  const featured = visible.filter((project) => project.featured);
-  const others = visible.filter((project) => !project.featured);
+  const visible = projects
+    .filter((project) => category === "All" || project.category === category)
+    .sort((a, b) => Number(b.featured) - Number(a.featured));
 
   return (
     <section id="projects" className="section border-t border-line">
@@ -159,17 +97,14 @@ export default function Projects({ projects }: { projects: Project[] }) {
           )}
         </div>
 
-        <div key={category} className="mt-12 grid gap-16 lg:mt-16 lg:gap-24">
-          {featured.map((project) => (
-            <FeaturedProject key={project.id} project={project} />
+        <div key={category} className="project-stack mt-10 lg:mt-14">
+          {visible.map((project, index) => (
+            <Fragment key={project.id}>
+              {/* The link target sits outside the card, whose own position changes while it is pinned. */}
+              <div id={`project-${project.id}`} className={index > 0 ? "h-6 lg:h-10" : ""} />
+              <ProjectCard project={project} index={index} />
+            </Fragment>
           ))}
-          {others.length > 0 && (
-            <div className={`grid gap-6 ${others.length > 1 ? "md:grid-cols-2" : ""}`}>
-              {others.map((project) => (
-                <CompactProject key={project.id} project={project} />
-              ))}
-            </div>
-          )}
         </div>
       </div>
     </section>

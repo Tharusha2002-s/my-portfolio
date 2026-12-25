@@ -1,52 +1,54 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------
-   Colour: ink-blue neutrals taken from the portrait backdrop, with a
-   warm accent opposite them. Dark is the default theme.
+   Colour: green-ink neutrals with jade as the main accent and warm
+   sand as its counterpart. Dark is the default theme.
    --------------------------------------------------------------- */
 :root {
   color-scheme: dark;
-  --canvas: #0c1018;
-  --surface: #121824;
-  --raised: #1a2231;
-  --line: #242e40;
-  --line-strong: #3b4860;
-  --ink: #eef1f7;
-  --body: #bcc5d6;
-  --muted: #8f9bb2;
-  --accent: #f5a65b;
-  --on-accent: #1f1206;
-  --ok: #62d6a0;
+  --canvas: #0a1214;
+  --surface: #101b1e;
+  --raised: #17262a;
+  --line: #20333a;
+  --line-strong: #3a545b;
+  --ink: #eff5f2;
+  --body: #bac9c7;
+  --muted: #8da2a0;
+  --accent: #86dcc3;
+  --on-accent: #06201a;
+  --second: #f0c79b;
+  --ok: #6fdca4;
   --warn: #f2c14e;
-  --danger: #ff8f8f;
-  --info: #7fb8f5;
-  --shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
+  --danger: #ff9a93;
+  --info: #86c3ee;
+  --shadow: 0 -18px 50px -24px rgb(0 0 0 / 0.75);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --canvas: #f5f6f9;
+  --canvas: #f3f6f4;
   --surface: #ffffff;
-  --raised: #ebeef4;
-  --line: #dbe0ea;
-  --line-strong: #b4bed0;
-  --ink: #141a27;
-  --body: #3f4a60;
-  --muted: #5a657b;
-  --accent: #a8480a;
+  --raised: #e6edea;
+  --line: #d3ddd9;
+  --line-strong: #a6b8b2;
+  --ink: #10211f;
+  --body: #394c49;
+  --muted: #546865;
+  --accent: #0c6654;
   --on-accent: #ffffff;
+  --second: #91490f;
   --ok: #0c6e46;
   --warn: #855400;
   --danger: #b3261e;
   --info: #1d5fa8;
-  --shadow: 0 24px 50px -28px rgb(30 45 75 / 0.35);
+  --shadow: 0 -18px 46px -28px rgb(20 50 45 / 0.4);
 }
 
-:root[data-accent="cyan"] { --accent: #56cdf2; --on-accent: #04161d; }
-:root[data-accent="emerald"] { --accent: #4fd39a; --on-accent: #04170e; }
-:root[data-accent="violet"] { --accent: #bb9cf8; --on-accent: #160a2b; }
-:root[data-theme="light"][data-accent="cyan"] { --accent: #0a6780; --on-accent: #ffffff; }
-:root[data-theme="light"][data-accent="emerald"] { --accent: #0b6e46; --on-accent: #ffffff; }
+:root[data-accent="amber"] { --accent: #f5b06b; --on-accent: #1f1206; --second: #86dcc3; }
+:root[data-accent="cyan"] { --accent: #6fd0ee; --on-accent: #04161d; }
+:root[data-accent="violet"] { --accent: #c0a6f7; --on-accent: #160a2b; }
+:root[data-theme="light"][data-accent="amber"] { --accent: #98450b; --on-accent: #ffffff; --second: #0c6654; }
+:root[data-theme="light"][data-accent="cyan"] { --accent: #0a6078; --on-accent: #ffffff; }
 :root[data-theme="light"][data-accent="violet"] { --accent: #6536be; --on-accent: #ffffff; }
 
 @theme inline {
@@ -60,6 +62,7 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-second: var(--second);
   --color-ok: var(--ok);
   --color-ok-soft: color-mix(in oklab, var(--ok) 13%, var(--surface));
   --color-warn: var(--warn);
@@ -213,6 +216,66 @@
 :root[data-theme="light"] .theme-sun { display: none; }
 
 /* ---------------------------------------------------------------
+   Portrait: shown in the accent colour, with the natural photo revealed
+   in a circle that follows the pointer (or fully, when toggled).
+   --------------------------------------------------------------- */
+@property --lens {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.portrait {
+  --lens: 0px;
+  transition: --lens 520ms var(--ease-out-soft);
+}
+.portrait-tint { filter: grayscale(1) contrast(1.08); }
+.portrait-wash {
+  background: linear-gradient(160deg, var(--accent), color-mix(in oklab, var(--accent) 55%, var(--second)));
+  mix-blend-mode: multiply;
+}
+:root[data-theme="light"] .portrait-tint { filter: grayscale(1) brightness(1.4) contrast(0.95); }
+:root[data-theme="light"] .portrait-wash {
+  background: linear-gradient(160deg, color-mix(in oklab, var(--accent) 34%, white), color-mix(in oklab, var(--second) 16%, white));
+}
+.portrait-natural {
+  -webkit-mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 40%), #000 calc(var(--lens) * 0.72), transparent var(--lens));
+  mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 40%), #000 calc(var(--lens) * 0.72), transparent var(--lens));
+}
+@media (hover: hover) {
+  .portrait:hover { --lens: 118px; }
+}
+.portrait[aria-pressed="true"] { --lens: 640px; }
+
+/* ---------------------------------------------------------------
+   Project cards
+   --------------------------------------------------------------- */
+.project-card {
+  --tone: var(--accent);
+  border: 1px solid color-mix(in oklab, var(--tone) 24%, var(--line));
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(90% 120% at 100% 0%, color-mix(in oklab, var(--tone) 15%, transparent), transparent 62%),
+    var(--surface);
+  box-shadow: var(--shadow);
+}
+.project-card[data-tone="second"] { --tone: var(--second); }
+.text-tone { color: var(--tone); }
+
+.tilt {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 420ms var(--ease-out-soft);
+}
+
+/* On roomy screens each card pins below the header and the next slides over it. */
+@media (min-width: 1024px) and (min-height: 760px) {
+  .project-stack > .project-card {
+    position: sticky;
+    top: calc(5.5rem + var(--i, 0) * 0.9rem);
+  }
+}
+
+/* ---------------------------------------------------------------
    Motion. Everything is visible without it: entrances only play when
    the visitor accepts motion, and scroll effects need no JavaScript.
    --------------------------------------------------------------- */
@@ -226,6 +289,10 @@
   0% { left: 0; opacity: 0; }
   8%, 92% { opacity: 1; }
   100% { left: 100%; opacity: 0; }
+}
+
+@keyframes ping-pin {
+  70%, 100% { transform: scale(2.6); opacity: 0; }
 }
 
 .pulse-dot { display: none; }
@@ -242,6 +309,13 @@
   .pulse-dot {
     display: block;
     animation: travel 3.6s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  }
+
+  .ping-pin {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ping-pin 2.4s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * 500ms);
   }
 
   @supports (animation-timeline: view()) {
