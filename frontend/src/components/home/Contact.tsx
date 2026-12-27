@@ -3,12 +3,13 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import CopyEmail from "@/components/ui/CopyEmail";
 import { HandshakeIcon, LinkedInIcon, MailIcon } from "@/components/ui/Icons";
-import { EMAIL, LINKEDIN_URL } from "@/lib/site";
+import { useSiteContent } from "@/components/SiteContentProvider";
 import { submitContactMessage } from "@/utils/api";
 
 const EMPTY = { name: "", email: "", subject: "", message: "", website: "" };
 
 export default function Contact() {
+  const { email, linkedin, contactTitle, contactText } = useSiteContent();
   const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [feedback, setFeedback] = useState("");
@@ -45,14 +46,13 @@ export default function Contact() {
           <span className="grid size-28 place-items-center rounded-full bg-canvas text-ink sm:size-32">
             <HandshakeIcon className="size-14" />
           </span>
-          <h2 className="title title-hero mt-8 max-w-[11em]">Tell me about your next project</h2>
+          <h2 className="title title-hero mt-8 max-w-[11em]">{contactTitle}</h2>
           <p className="mt-5 max-w-lg text-lg leading-relaxed">
-            Have an open software engineering role, a collaboration inquiry, or a question? Send a
-            message or reach out directly.
+            {contactText}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <a href={`mailto:${EMAIL}`} className="btn btn-primary"><MailIcon className="size-5" /> Email me</a>
-            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="btn btn-light"><LinkedInIcon className="size-[1.125rem]" /> LinkedIn</a>
+            <a href={`mailto:${email}`} className="btn btn-primary"><MailIcon className="size-5" /> Email me</a>
+            <a href={linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-light"><LinkedInIcon className="size-[1.125rem]" /> LinkedIn</a>
             <CopyEmail label="Copy email" />
           </div>
         </div>

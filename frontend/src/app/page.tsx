@@ -7,8 +7,8 @@ import Services from "@/components/home/Services";
 import Skills from "@/components/home/Skills";
 import About from "@/components/home/About";
 import Contact from "@/components/home/Contact";
-import { getProjects, getSkills } from "@/lib/backend";
-import { GITHUB_URL, LINKEDIN_URL, SITE_URL } from "@/lib/site";
+import { getContent, getProjects, getSkills } from "@/lib/backend";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
 
@@ -22,24 +22,24 @@ const personSchema = {
   url: SITE_URL,
   image: `${SITE_URL}/profile.jpg`,
   affiliation: { "@type": "CollegeOrUniversity", name: "Sabaragamuwa University of Sri Lanka" },
-  sameAs: [GITHUB_URL, LINKEDIN_URL],
 };
 
 export default async function Home() {
-  const [projects, skills] = await Promise.all([getProjects(), getSkills()]);
+  const [projects, skills, content] = await Promise.all([getProjects(), getSkills(), getContent()]);
+  const schema = { ...personSchema, sameAs: [content.github, content.linkedin] };
 
   return (
     <PageTransition>
       <main id="main" className="grid-paper">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
         />
         <Hero />
         <TechRow skills={skills} />
-        <Services />
+        <Services content={content} />
         <Projects projects={projects} />
-        <About />
+        <About content={content} />
         <Skills skills={skills} />
         <Contact />
       </main>

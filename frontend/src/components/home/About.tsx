@@ -1,27 +1,20 @@
 import Link from "next/link";
+import type { SiteContent } from "@/lib/content";
 
-const facts = [
-  { term: "Education", detail: "BSc (Hons) in Software Engineering, expected 2027" },
-  { term: "Focus", detail: "Full-stack architecture and AI/ML" },
-  { term: "Location", detail: "Sri Lanka (GMT+5:30)" },
-  { term: "Status", detail: "Available for internships and projects" },
-];
+export default function About({ content }: { content: SiteContent }) {
+  const facts = [
+    { term: "Education", detail: content.factEducation },
+    { term: "Focus", detail: content.factFocus },
+    { term: "Location", detail: content.factLocation },
+    { term: "Status", detail: content.factStatus },
+  ];
 
-export default function About() {
   return (
     <section id="about" className="section pb-0!">
       <div className="shell reveal flex flex-col items-center text-center">
-        <h2 className="title">About me</h2>
+        <h2 className="title">{content.aboutTitle}</h2>
         <div className="mt-8 max-w-3xl space-y-5 text-lg leading-relaxed sm:text-xl sm:leading-relaxed">
-          <p>
-            I&apos;m a Software Engineering undergraduate at Sabaragamuwa University of Sri Lanka. I
-            build scalable web applications with Next.js, TypeScript and Docker, while diving deep into
-            AI and machine learning with Python.
-          </p>
-          <p>
-            My engineering journey is driven by practical problem-solving, from TitanCore, a platform
-            for a construction company, to RoadAware, which helps citizens report road hazards.
-          </p>
+          {content.aboutText.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
         </div>
         <Link href="/resume" className="btn btn-light mt-9">View my CV</Link>
         <dl className="mt-14 grid w-full gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">

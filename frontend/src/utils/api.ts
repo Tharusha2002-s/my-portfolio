@@ -1,3 +1,4 @@
+import type { SiteContent } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
 const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
@@ -384,6 +385,20 @@ export async function deleteSkillRecord(id: string): Promise<void> {
   await apiRequest(`/skills/${id}`, {
     method: "DELETE",
   });
+}
+
+export async function fetchSavedContent(): Promise<Partial<SiteContent>> {
+  const res = await apiRequest<{ data: Partial<SiteContent> }>("/content");
+  return res.data || {};
+}
+
+/** Saves the given texts. An empty text goes back to the original wording. */
+export async function saveContent(values: Partial<SiteContent>): Promise<Partial<SiteContent>> {
+  const res = await apiRequest<{ data: Partial<SiteContent> }>("/content", {
+    method: "PUT",
+    body: JSON.stringify({ values }),
+  });
+  return res.data || {};
 }
 
 export async function updateAdminPassword(currentPassword: string, newPassword: string): Promise<void> {

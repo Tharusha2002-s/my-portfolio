@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { ArrowOut, GitHubIcon } from "@/components/ui/Icons";
+import { useSiteContent } from "@/components/SiteContentProvider";
 import type { Project } from "@/utils/api";
 
 function getProjectImage(project: Project): string {
@@ -14,6 +15,7 @@ function getProjectImage(project: Project): string {
 }
 
 export default function Projects({ projects }: { projects: Project[] }) {
+  const { projectsTitle } = useSiteContent();
   const [selected, setSelected] = useState("All");
   const categories = useMemo(
     () => ["All", ...new Set(projects.map((project) => project.category).filter(Boolean))],
@@ -25,7 +27,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
     <section id="projects" className="panel section">
       <div className="shell">
         <div className="reveal flex flex-col items-center text-center">
-          <h2 className="title max-w-[16em]">Selected work, designed and built end to end.</h2>
+          <h2 className="title max-w-[16em]">{projectsTitle}</h2>
           <p className="tag mt-7">Projects</p>
         </div>
         {categories.length > 2 && (

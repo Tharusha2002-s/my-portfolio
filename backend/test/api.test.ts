@@ -93,7 +93,7 @@ test("admin routes reject missing and forged tokens", async () => {
   const routes: [string, string][] = [
     ["GET", "/contact/messages"], ["GET", "/stats/dashboard"], ["GET", "/auth/me"],
     ["POST", "/projects"], ["PUT", "/projects/x"], ["DELETE", "/projects/x"],
-    ["POST", "/skills"], ["PUT", "/skills/x"], ["DELETE", "/skills/x"],
+    ["POST", "/skills"], ["PUT", "/skills/x"], ["DELETE", "/skills/x"], ["PUT", "/content"],
   ];
   const jwt = (await import("jsonwebtoken")).default;
   const forged = jwt.sign({ id: "x", role: "SUPER_ADMIN" }, "fallback-secret-key-tharusha-portfolio");
@@ -187,6 +187,27 @@ test("skill CRUD clamps proficiency", async () => {
   assert.equal((await call(`/skills/${id}`, { method: "PUT", auth: true, body: { name: `${RUN}b` } })).json.data.name, `${RUN}b`);
   assert.equal((await call(`/skills/${id}`, { method: "DELETE", auth: true })).status, 200);
   assert.equal((await call(`/skills/${id}`, { method: "DELETE", auth: true })).status, 404);
+});
+
+test("site content is validated, saved and reset", async () => {
+  const save = (values: unknown) => call("/content", { method: "PUT", auth: true, body: { values } });
+  for (const values of [
+    null, [], { unknown: "x" }, { heroTitle: 5 }, { heroTitle: "x".repeat(2001) }, { email: "nope" },
+    { linkedin: "javascript:alert(1)" }, { linkedin: "https://evil.example/linkedin.com" }, { github: "https://notgithub.com/x" },
+  ]) assert.equal((await save(values)).status, 400, JSON.stringify(values)?.slice(0, 60));
+
+  const before = (await call("/content")).json.data;
+  const saved = await save({ email: "new@example.com", linkedin: "https://www.linkedin.com/in/someone/", heroTitle: `  ${RUN}  ` });
+  assert.equal(saved.status, 200);
+  const loaded = (await call("/content")).json.data;
+  assert.equal(loaded.heroTitle, RUN);
+  assert.equal(loaded.email, "new@example.com");
+  // One bad field must not save the others.
+  assert.equal((await save({ heroTitle: "changed", email: "nope" })).status, 400);
+  assert.equal((await call("/content")).json.data.heroTitle, RUN);
+
+  await save({ email: before.email ?? "", linkedin: before.linkedin ?? "", heroTitle: before.heroTitle ?? "" });
+  assert.deepEqual((await call("/content")).json.data, before);
 });
 
 test("password change checks the current password and length", async () => {

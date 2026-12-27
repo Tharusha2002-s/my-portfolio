@@ -3,9 +3,11 @@
 import type { PointerEvent } from "react";
 import Image from "next/image";
 import { LinkedInIcon, WaveIcon } from "@/components/ui/Icons";
-import { LINKEDIN_URL } from "@/lib/site";
+import { useSiteContent } from "@/components/SiteContentProvider";
 
 export default function Hero() {
+  const { heroTitle, heroText, heroButton, linkedin } = useSiteContent();
+
   // The name tag drifts slightly with the pointer.
   const onPointerMove = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -37,13 +39,14 @@ export default function Hero() {
           </p>
         </div>
         <h1 className="title title-hero enter mt-8 max-w-[11em] [--i:1]">
-          Building <span className="whitespace-nowrap">full-stack</span> web products, from database to browser.
+          {/* Keeps words such as "full-stack" on one line. */}
+          {heroTitle.split(/(\S+-\S+)/).map((part, index) => (index % 2 ? <span key={index} className="whitespace-nowrap">{part}</span> : part))}
         </h1>
         <p className="enter mt-5 max-w-md text-lg leading-relaxed [--i:2]">
-          Full-stack developer and Software Engineering undergraduate in Sri Lanka.
+          {heroText}
         </p>
-        <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary enter mt-8 [--i:3]">
-          Connect on LinkedIn <LinkedInIcon className="size-[1.125rem]" />
+        <a href={linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-primary enter mt-8 [--i:3]">
+          {heroButton} <LinkedInIcon className="size-[1.125rem]" />
         </a>
       </div>
     </section>

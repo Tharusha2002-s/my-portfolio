@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import PageTransition from "@/components/layout/PageTransition";
 import PrintButton from "@/components/ui/PrintButton";
-import { getProjects, getSkills } from "@/lib/backend";
-import { EMAIL, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
+import { getContent, getProjects, getSkills } from "@/lib/backend";
 
 export const revalidate = 60;
 
@@ -23,7 +22,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default async function ResumePage() {
-  const [projects, skills] = await Promise.all([getProjects(), getSkills()]);
+  const [projects, skills, content] = await Promise.all([getProjects(), getSkills(), getContent()]);
 
   const skillsByCategory = new Map<string, string[]>();
   for (const { category, name } of skills) {
@@ -42,13 +41,13 @@ export default async function ResumePage() {
         <div className="mt-8 flex flex-wrap items-end lg:flex-nowrap justify-between gap-x-10 gap-y-6 pb-12 lg:pb-16 print:mt-2 print:pb-4">
           <div>
             <p className="text-lg text-ink sm:text-xl print:text-sm">
-              <span className="print:hidden">Tharusha Sangeeth, </span>Software Engineering undergraduate, full-stack developer and aspiring AI/ML engineer
+              <span className="print:hidden">Tharusha Sangeeth, </span>{content.resumeHeadline}
             </p>
             <p className="mt-2 flex flex-wrap gap-x-7 print:mt-1 print:text-xs">
-              <a href={`mailto:${EMAIL}`} className="link-line print:min-h-0">{EMAIL}</a>
-              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="link-line print:min-h-0">{GITHUB_URL.replace("https://", "")}</a>
-              <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="link-line print:min-h-0">LinkedIn</a>
-              <span className="inline-flex min-h-11 items-center print:min-h-0">Sri Lanka</span>
+              <a href={`mailto:${content.email}`} className="link-line print:min-h-0">{content.email}</a>
+              <a href={content.github} target="_blank" rel="noopener noreferrer" className="link-line print:min-h-0">{content.github.replace("https://", "")}</a>
+              <a href={content.linkedin} target="_blank" rel="noopener noreferrer" className="link-line print:min-h-0">LinkedIn</a>
+              <span className="inline-flex min-h-11 items-center print:min-h-0">{content.resumeLocation}</span>
             </p>
           </div>
           <div className="no-print shrink-0"><PrintButton /></div>
@@ -56,20 +55,15 @@ export default async function ResumePage() {
 
         <Section title="Summary">
           <p className="leading-relaxed print:leading-normal">
-            Passionate and detail-oriented Software Engineering undergraduate with hands-on experience
-            in developing full-stack web applications using Next.js, React, Node.js, and TypeScript.
-            Adept at building performant architectures, intuitive user interfaces, and robust backend APIs.
-            Actively expanding into AI &amp; Machine Learning engineering with Python, deep learning algorithms,
-            and cloud-native DevOps architectures.
+            {content.resumeSummary}
           </p>
         </Section>
 
         <Section title="Education">
-          <h3 className="text-xl font-bold text-ink print:text-sm">BSc (Hons) in Software Engineering</h3>
-          <p className="mt-1">Sabaragamuwa University of Sri Lanka, Faculty of Computing. Expected 2027.</p>
+          <h3 className="text-xl font-bold text-ink print:text-sm">{content.resumeDegree}</h3>
+          <p className="mt-1">{content.resumeSchool}</p>
           <p className="mt-4 leading-relaxed text-muted print:mt-1 print:leading-normal">
-            Relevant coursework: Data Structures &amp; Algorithms, Object-Oriented Programming, Database
-            Management Systems, Software Architecture, Web Application Development, Operating Systems.
+            Relevant coursework: {content.resumeCoursework}
           </p>
         </Section>
 

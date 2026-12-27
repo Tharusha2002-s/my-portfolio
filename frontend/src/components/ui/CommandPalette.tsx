@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { EMAIL, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
+import { useSiteContent } from "@/components/SiteContentProvider";
 
 interface CommandItem {
   id: string;
@@ -14,7 +14,10 @@ interface CommandItem {
   action: () => void;
 }
 
+const shorten = (url: string) => url.replace(/^https:\/\/(www\.)?|\/$/g, "");
+
 function CommandPaletteModal({ onClose }: { onClose: () => void }) {
+  const { email, github, linkedin } = useSiteContent();
   const [search, setSearch] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copiedNotification, setCopiedNotification] = useState("");
@@ -26,7 +29,7 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
   }, []);
 
   const copyEmail = () => {
-    navigator.clipboard.writeText(EMAIL);
+    navigator.clipboard.writeText(email);
     setCopiedNotification("Email copied to clipboard!");
     setTimeout(() => {
       setCopiedNotification("");
@@ -119,7 +122,7 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
       id: "act-copy-email",
       category: "Action",
       title: "Copy Email Address",
-      subtitle: EMAIL,
+      subtitle: email,
       icon: "📋",
       shortcut: "Copy",
       action: copyEmail,
@@ -128,10 +131,10 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
       id: "act-github",
       category: "Action",
       title: "Open GitHub Profile",
-      subtitle: "github.com/Tharusha2002-s",
+      subtitle: shorten(github),
       icon: "🐙",
       action: () => {
-        window.open(GITHUB_URL, "_blank", "noopener,noreferrer");
+        window.open(github, "_blank", "noopener,noreferrer");
         onClose();
       },
     },
@@ -139,10 +142,10 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
       id: "act-linkedin",
       category: "Action",
       title: "Open LinkedIn Profile",
-      subtitle: "linkedin.com/in/tharusha-sangeeth",
+      subtitle: shorten(linkedin),
       icon: "🔗",
       action: () => {
-        window.open(LINKEDIN_URL, "_blank", "noopener,noreferrer");
+        window.open(linkedin, "_blank", "noopener,noreferrer");
         onClose();
       },
     },

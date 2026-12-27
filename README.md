@@ -53,7 +53,7 @@ graph TD
 - **📂 Real-World Projects**: Detailed showcases including:
   - **TitanCore Construction**: MERN website and admin dashboard for a construction company.
   - **RoadAware**: Road hazard reporting and tracking platform.
-- **🔒 Protected Admin Panel**: Authenticated portal (`/admin`) for managing live projects, editing skills, and viewing visitor messages.
+- **🔒 Protected Admin Panel**: Authenticated portal (`/admin`) for managing projects and skills, editing the site's links and texts (**Site Content**), and viewing visitor messages.
 - **📬 Contact API**: Interactive contact form with input validation and persistent PostgreSQL storage.
 - **📄 Dedicated Resume & Blog**: Comprehensive career timeline, downloadable CV, and technical articles.
 

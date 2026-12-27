@@ -97,6 +97,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
       badge: unreadCount > 0 ? unreadCount : undefined,
     },
     { label: "Skills", href: "/admin/skills", icon: "🛠️" },
+    { label: "Site Content", href: "/admin/content", icon: "📝" },
     { label: "Settings", href: "/admin/settings", icon: "⚙️" },
   ];
 

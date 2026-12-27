@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import type { NextRequest } from "next/server";
 import { getBackendUrl } from "@/lib/backend";
 
@@ -7,7 +8,9 @@ import { getBackendUrl } from "@/lib/backend";
  */
 export const maxDuration = 30;
 
-const RESOURCES = new Set(["health", "auth", "projects", "contact", "skills", "stats"]);
+const RESOURCES = new Set(["health", "auth", "projects", "contact", "skills", "stats", "content"]);
+/** Saving one of these changes the public pages. */
+const PAGE_CONTENT = new Set(["projects", "skills", "content"]);
 const MAX_BODY_BYTES = 100 * 1024;
 
 const fail = (status: number, error: string) => Response.json({ success: false, error }, { status });
@@ -53,6 +56,9 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
       redirect: "manual",
       signal: AbortSignal.timeout(25_000),
     });
+
+    // Edits made in the admin area show up on the next visit instead of after the cache expires.
+    if (request.method !== "GET" && response.ok && PAGE_CONTENT.has(path[0])) revalidatePath("/", "layout");
 
     const responseHeaders = new Headers({
       "Content-Type": response.headers.get("content-type") ?? "application/json",

@@ -6,6 +6,7 @@ import projectRoutes from "./routes/projectRoutes";
 import messageRoutes from "./routes/messageRoutes";
 import statsRoutes from "./routes/statsRoutes";
 import skillRoutes from "./routes/skillRoutes";
+import contentRoutes from "./routes/contentRoutes";
 import prisma from "./lib/prisma";
 
 // Create Express application instance
@@ -98,7 +99,10 @@ app.use("/api/contact", messageRoutes);
 // 5. Skills Routes: /api/skills
 app.use("/api/skills", skillRoutes);
 
-// 6. Admin Analytics & Stats: /api/stats
+// 6. Editable site texts and links: /api/content
+app.use("/api/content", contentRoutes);
+
+// 7. Admin Analytics & Stats: /api/stats
 app.use("/api/stats", statsRoutes);
 
 // Root fallback route

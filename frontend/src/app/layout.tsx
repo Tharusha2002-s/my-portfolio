@@ -6,49 +6,57 @@ import Footer from "@/components/layout/Footer";
 import CommandPalette from "@/components/ui/CommandPalette";
 import ScrollToTop from "@/components/ui/ScrollToTop";
 import SmoothScroll from "@/components/ui/SmoothScroll";
-import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
+import SiteContentProvider from "@/components/SiteContentProvider";
+import { getContent } from "@/lib/backend";
+import { SITE_URL } from "@/lib/site";
 
 const urbanist = Urbanist({ subsets: ["latin"], variable: "--font-urbanist" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
 
 const TITLE = "Tharusha Sangeeth | Full-Stack Developer";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: { default: TITLE, template: "%s | Tharusha Sangeeth" },
-  description: SITE_DESCRIPTION,
-  keywords: [
-    "Tharusha Sangeeth",
-    "Software Engineer",
-    "Full-Stack Developer",
-    "Next.js",
-    "React",
-    "TypeScript",
-    "Sri Lanka",
-    "Portfolio",
-  ],
-  authors: [{ name: "Tharusha Sangeeth" }],
-  creator: "Tharusha Sangeeth",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    title: TITLE,
-    description: SITE_DESCRIPTION,
-    siteName: "Tharusha Sangeeth",
-  },
-  twitter: { card: "summary_large_image", title: TITLE, description: SITE_DESCRIPTION },
-  icons: {
-    icon: [
-      { url: "/logo.svg", type: "image/svg+xml" },
-      { url: "/logo.png", type: "image/png" },
+export async function generateMetadata(): Promise<Metadata> {
+  const { seoDescription: description } = await getContent();
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: TITLE, template: "%s | Tharusha Sangeeth" },
+    description,
+    keywords: [
+      "Tharusha Sangeeth",
+      "Software Engineer",
+      "Full-Stack Developer",
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Sri Lanka",
+      "Portfolio",
     ],
-    apple: "/logo.png",
-  },
-};
+    authors: [{ name: "Tharusha Sangeeth" }],
+    creator: "Tharusha Sangeeth",
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      title: TITLE,
+      description,
+      siteName: "Tharusha Sangeeth",
+    },
+    twitter: { card: "summary_large_image", title: TITLE, description },
+    icons: {
+      icon: [
+        { url: "/logo.svg", type: "image/svg+xml" },
+        { url: "/logo.png", type: "image/png" },
+      ],
+      apple: "/logo.png",
+    },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#d3d3d0" };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const content = await getContent();
+
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${urbanist.variable} ${geistMono.variable}`}>
       <body className="font-sans antialiased min-h-screen">
@@ -58,12 +66,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Skip to content
         </a>
-        <Navbar />
-        <div className="frame">
-          {children}
-          <Footer />
-        </div>
-        <CommandPalette />
+        <SiteContentProvider content={content}>
+          <Navbar />
+          <div className="frame">
+            {children}
+            <Footer />
+          </div>
+          <CommandPalette />
+        </SiteContentProvider>
         <ScrollToTop />
         <SmoothScroll />
       </body>

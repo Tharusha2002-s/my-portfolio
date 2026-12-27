@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import CopyEmail from "@/components/ui/CopyEmail";
 import SlashLinks from "@/components/ui/SlashLinks";
-import { EMAIL } from "@/lib/site";
+import { useSiteContent } from "@/components/SiteContentProvider";
 
 const LINKS = [
   { label: "Home", href: "/", section: "home" },
@@ -19,6 +19,7 @@ const SECTION_IDS = ["services", "projects", "about", "skills", "contact"];
 
 export default function Navbar() {
   const pathname = usePathname();
+  const { email } = useSiteContent();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState("home");
@@ -83,7 +84,7 @@ export default function Navbar() {
     <header className="site-header pointer-events-none fixed inset-x-0 top-0 z-50 px-[clamp(1.25rem,3.4vw,3rem)] pt-5 text-sm lg:pt-6">
       <div className="relative flex h-11 items-center justify-between">
         <div className={`flex ${side}`}>
-          <a href={`mailto:${EMAIL}`} className="link-plain mr-2 hidden font-semibold text-ink xl:inline-flex">{EMAIL}</a>
+          <a href={`mailto:${email}`} className="link-plain mr-2 hidden font-semibold text-ink xl:inline-flex">{email}</a>
           <CopyEmail label="Copy" className="btn-small hidden xl:inline-flex" />
           <CopyEmail label="Copy email" className="btn-small xl:hidden" />
           <Link href="/resume" className="btn btn-light btn-small">CV</Link>

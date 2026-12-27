@@ -1,17 +1,20 @@
-import Link from "next/link";
-import { GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
+"use client";
 
-const LINKS = [
-  { label: "LinkedIn", href: LINKEDIN_URL },
-  { label: "GitHub", href: GITHUB_URL },
-  { label: "Blog", href: "/blog" },
-];
+import Link from "next/link";
+import { useSiteContent } from "@/components/SiteContentProvider";
 
 /** Text links separated by slashes, used in the header, the phone menu and the footer. */
 export default function SlashLinks({ onNavigate }: { onNavigate?: () => void }) {
+  const { linkedin, github } = useSiteContent();
+  const links = [
+    { label: "LinkedIn", href: linkedin },
+    { label: "GitHub", href: github },
+    { label: "Blog", href: "/blog" },
+  ];
+
   return (
     <ul className="flex items-center font-semibold text-ink">
-      {LINKS.map(({ label, href }, index) => (
+      {links.map(({ label, href }, index) => (
         <li key={label} className="flex items-center">
           {index > 0 && <span aria-hidden="true" className="mx-2.5 text-muted">/</span>}
           {href.startsWith("http") ? (
