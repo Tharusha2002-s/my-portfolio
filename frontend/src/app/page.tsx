@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PageTransition from "@/components/layout/PageTransition";
 import Hero from "@/components/home/Hero";
+import TechRow from "@/components/home/TechRow";
 import Projects from "@/components/home/Projects";
 import Services from "@/components/home/Services";
 import Skills from "@/components/home/Skills";
@@ -29,16 +30,17 @@ export default async function Home() {
 
   return (
     <PageTransition>
-      <main id="main">
+      <main id="main" className="grid-paper">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
         />
-        <Hero projectCount={projects.length} skillCount={skills.length} />
-        <Projects projects={projects} />
+        <Hero />
+        <TechRow skills={skills} />
         <Services />
-        <Skills skills={skills} />
+        <Projects projects={projects} />
         <About />
+        <Skills skills={skills} />
         <Contact />
       </main>
     </PageTransition>

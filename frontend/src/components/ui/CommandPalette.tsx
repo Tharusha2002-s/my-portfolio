@@ -181,12 +181,12 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden border border-[#dadada] bg-white transition-all"
+        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-line bg-white transition-all"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDownList}
       >
         {/* Input Bar */}
-        <div className="flex items-center gap-3 border-b border-[#dadada] px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-6">
           <svg
             width="18"
             height="18"
@@ -194,7 +194,7 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
-            className="text-[#111111]"
+            className="text-ink"
           >
             <circle cx="11" cy="11" r="8" />
             <path d="M21 21l-4.35-4.35" />
@@ -210,10 +210,10 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
             }}
             aria-label="Search commands"
             placeholder="Type a command or search sections, actions..."
-            className="w-full bg-transparent font-sans text-sm text-[#111111] outline-none placeholder:text-[#666666]"
+            className="w-full bg-transparent font-sans text-sm text-ink outline-none placeholder:text-muted"
           />
 
-          <kbd className="hidden sm:inline-block border border-gray-200 bg-gray-50 px-2 py-0.5 rounded text-[10px] text-gray-500">
+          <kbd className="hidden sm:inline-block border border-gray-200 bg-raised px-2 py-0.5 rounded text-[10px] text-gray-500">
             ESC
           </kbd>
         </div>
@@ -228,7 +228,7 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
         {/* Command List */}
         <div className="max-h-80 overflow-y-auto p-2">
           {filteredCommands.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#666666]">
+            <div className="py-8 text-center text-xs text-muted">
               No commands found for &quot;{search}&quot;
             </div>
           ) : (
@@ -241,8 +241,8 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`flex cursor-pointer items-center justify-between px-4 py-3 transition-colors ${
                     isSelected
-                      ? "bg-gray-100 text-[#111111]"
-                      : "text-[#3f3f3f] hover:bg-gray-50"
+                      ? "bg-raised text-ink"
+                      : "text-body hover:bg-raised"
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -251,23 +251,23 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
                       <div className="flex items-center gap-2">
                         <span
                           className={`text-sm font-medium ${
-                            isSelected ? "text-[#111111] font-semibold" : "text-[#27272a]"
+                            isSelected ? "text-ink font-semibold" : "text-[#27272a]"
                           }`}
                         >
                           {command.title}
                         </span>
-                        <span className="text-[10px] uppercase tracking-wider text-[#666666]">
+                        <span className="text-[10px] uppercase tracking-wider text-muted">
                           [{command.category}]
                         </span>
                       </div>
                       {command.subtitle && (
-                        <p className="text-xs text-[#666666]">{command.subtitle}</p>
+                        <p className="text-xs text-muted">{command.subtitle}</p>
                       )}
                     </div>
                   </div>
 
                   {isSelected && (
-                    <span className="text-xs text-[#111111] font-medium">↵ Open</span>
+                    <span className="text-xs text-ink font-medium">↵ Open</span>
                   )}
                 </div>
               );
@@ -276,13 +276,13 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Footer info */}
-        <div className="flex flex-wrap items-center justify-between border-t border-[#dadada] bg-gray-50 px-4 py-2.5 text-[11px] text-[#666666]">
+        <div className="flex flex-wrap items-center justify-between border-t border-line bg-raised px-4 py-2.5 text-[11px] text-muted">
           <div className="flex items-center gap-3">
             <span>↑↓ Navigate</span>
             <span>↵ Select</span>
             <span>ESC Close</span>
           </div>
-          <span className="text-[#111111] font-medium">Command Bar</span>
+          <span className="text-ink font-medium">Command Bar</span>
         </div>
       </div>
     </div>

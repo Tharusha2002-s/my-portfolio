@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="grid gap-x-16 gap-y-5 border-t border-line py-10 lg:grid-cols-[16rem_1fr] lg:py-14 print:grid-cols-[7rem_1fr] print:gap-x-6 print:py-3">
-      <h2 className="text-2xl font-light tracking-tight text-ink sm:text-3xl print:text-base print:font-medium">{title}</h2>
+      <h2 className="text-xl font-bold text-ink print:text-xs">{title}</h2>
       <div className="max-w-3xl print:max-w-none print:text-[0.8125rem] print:leading-normal">{children}</div>
     </section>
   );
@@ -33,12 +33,13 @@ export default async function ResumePage() {
 
   return (
     <PageTransition>
-      <main id="main" className="shell pb-16 pt-32 lg:pt-44 print:p-0">
-        <h1 className="title print:text-4xl!">
+      <main id="main" className="bg-panel pb-16 pt-32 lg:pt-44 print:p-0">
+        <div className="shell print:p-0">
+        <h1 className="title print:text-2xl!">
           <span className="no-print" aria-hidden="true">Resume</span>
           <span className="sr-only print:not-sr-only">Tharusha Sangeeth</span>
         </h1>
-        <div className="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-6 pb-12 lg:pb-16 print:mt-2 print:pb-4">
+        <div className="mt-8 flex flex-wrap items-end lg:flex-nowrap justify-between gap-x-10 gap-y-6 pb-12 lg:pb-16 print:mt-2 print:pb-4">
           <div>
             <p className="text-lg text-ink sm:text-xl print:text-sm">
               <span className="print:hidden">Tharusha Sangeeth, </span>Software Engineering undergraduate, full-stack developer and aspiring AI/ML engineer
@@ -50,7 +51,7 @@ export default async function ResumePage() {
               <span className="inline-flex min-h-11 items-center print:min-h-0">Sri Lanka</span>
             </p>
           </div>
-          <div className="no-print"><PrintButton /></div>
+          <div className="no-print shrink-0"><PrintButton /></div>
         </div>
 
         <Section title="Summary">
@@ -64,7 +65,7 @@ export default async function ResumePage() {
         </Section>
 
         <Section title="Education">
-          <h3 className="text-xl text-ink print:text-sm print:font-medium">BSc (Hons) in Software Engineering</h3>
+          <h3 className="text-xl font-bold text-ink print:text-sm">BSc (Hons) in Software Engineering</h3>
           <p className="mt-1">Sabaragamuwa University of Sri Lanka, Faculty of Computing. Expected 2027.</p>
           <p className="mt-4 leading-relaxed text-muted print:mt-1 print:leading-normal">
             Relevant coursework: Data Structures &amp; Algorithms, Object-Oriented Programming, Database
@@ -87,13 +88,14 @@ export default async function ResumePage() {
           <div className="space-y-9 print:space-y-3">
             {projects.map((project) => (
               <div key={project.id} className="break-inside-avoid">
-                <h3 className="text-xl text-ink print:text-sm print:font-medium">{project.title}</h3>
+                <h3 className="text-xl font-bold text-ink print:text-sm">{project.title}</h3>
                 <p className="mt-2 leading-relaxed print:mt-0.5 print:leading-normal">{project.description}</p>
                 <p className="mt-2 text-[0.9375rem] text-muted print:mt-0.5 print:text-xs">{project.technologies.join(", ")}</p>
               </div>
             ))}
           </div>
         </Section>
+        </div>
       </main>
     </PageTransition>
   );

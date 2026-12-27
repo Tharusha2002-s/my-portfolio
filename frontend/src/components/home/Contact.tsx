@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { EMAIL, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
+import CopyEmail from "@/components/ui/CopyEmail";
+import { HandshakeIcon, LinkedInIcon, MailIcon } from "@/components/ui/Icons";
+import { EMAIL, LINKEDIN_URL } from "@/lib/site";
 import { submitContactMessage } from "@/utils/api";
 
 const EMPTY = { name: "", email: "", subject: "", message: "", website: "" };
@@ -10,20 +12,9 @@ export default function Contact() {
   const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [feedback, setFeedback] = useState("");
-  const [copyLabel, setCopyLabel] = useState("Copy email");
 
   const onChange = ({ target }: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((current) => ({ ...current, [target.name]: target.value }));
-
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      setCopyLabel("Copied");
-    } catch {
-      setCopyLabel("Copying is blocked by your browser");
-    }
-    setTimeout(() => setCopyLabel("Copy email"), 2000);
-  };
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -45,57 +36,57 @@ export default function Contact() {
     }
   };
 
-  const field = (name: keyof typeof EMPTY) => ({ id: name, name, value: form[name], onChange, className: "field-line" });
+  const field = (name: keyof typeof EMPTY) => ({ id: name, name, value: form[name], onChange, className: "field" });
 
   return (
-    <section id="contact" className="section bg-black text-[#c9c9c9]">
-      <div className="shell grid gap-x-20 gap-y-14 lg:grid-cols-[1.1fr_1fr]">
-        <div>
-          <h2 className="title text-white!">Let&apos;s talk</h2>
-          <p className="mt-8 max-w-md text-lg leading-relaxed">
+    <section id="contact" className="panel section rounded-b-none! pb-16!">
+      <div className="shell">
+        <div className="reveal flex flex-col items-center text-center">
+          <span className="grid size-28 place-items-center rounded-full bg-canvas text-ink sm:size-32">
+            <HandshakeIcon className="size-14" />
+          </span>
+          <h2 className="title title-hero mt-8 max-w-[11em]">Tell me about your next project</h2>
+          <p className="mt-5 max-w-lg text-lg leading-relaxed">
             Have an open software engineering role, a collaboration inquiry, or a question? Send a
             message or reach out directly.
           </p>
-          <p className="mt-8 text-white">
-            <a href={`mailto:${EMAIL}`} className="link-line break-all text-lg sm:text-2xl sm:font-light">{EMAIL}</a>
-          </p>
-          <div className="mt-3 flex flex-wrap gap-x-7 text-white">
-            <button type="button" onClick={copyEmail} className="link-plain"><span aria-live="polite">{copyLabel}</span></button>
-            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="link-plain">LinkedIn <span aria-hidden="true">↗</span></a>
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="link-plain">GitHub <span aria-hidden="true">↗</span></a>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a href={`mailto:${EMAIL}`} className="btn btn-primary"><MailIcon className="size-5" /> Email me</a>
+            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="btn btn-light"><LinkedInIcon className="size-[1.125rem]" /> LinkedIn</a>
+            <CopyEmail label="Copy email" />
           </div>
         </div>
 
-        <form onSubmit={onSubmit} className="space-y-7">
-          <div className="grid gap-7 sm:grid-cols-2">
+        <form onSubmit={onSubmit} className="mx-auto mt-16 max-w-3xl space-y-6 rounded-[clamp(1.75rem,4vw,3rem)] bg-canvas p-6 sm:p-10">
+          <div className="grid gap-6 sm:grid-cols-2">
             <div>
-              <label htmlFor="name">Your name</label>
+              <label className="mb-2 block font-semibold text-ink" htmlFor="name">Your name</label>
               <input {...field("name")} type="text" autoComplete="name" required maxLength={100} />
             </div>
             <div>
-              <label htmlFor="email">Email address</label>
+              <label className="mb-2 block font-semibold text-ink" htmlFor="email">Email address</label>
               <input {...field("email")} type="email" autoComplete="email" required maxLength={254} />
             </div>
           </div>
           <div>
-            <label htmlFor="subject">Subject (optional)</label>
+            <label className="mb-2 block font-semibold text-ink" htmlFor="subject">Subject (optional)</label>
             <input {...field("subject")} type="text" maxLength={150} />
           </div>
           <div>
-            <label htmlFor="message">Message</label>
+            <label className="mb-2 block font-semibold text-ink" htmlFor="message">Message</label>
             <textarea {...field("message")} rows={4} required minLength={10} maxLength={5000} />
           </div>
           {/* Honeypot: hidden from people, tempting to bots. */}
           <div className="hidden" aria-hidden="true">
-            <label htmlFor="website">Website</label>
+            <label className="mb-2 block font-semibold text-ink" htmlFor="website">Website</label>
             <input {...field("website")} type="text" tabIndex={-1} autoComplete="off" />
           </div>
           {feedback && (
-            <p role={status === "failed" ? "alert" : "status"} className="border border-current px-4 py-3 text-white">
+            <p role={status === "failed" ? "alert" : "status"} className={`rounded-xl px-4 py-3 ${status === "failed" ? "bg-danger-soft text-danger" : "bg-ok-soft text-ok"}`}>
               {feedback}
             </p>
           )}
-          <button type="submit" disabled={status === "sending"} className="min-h-13 bg-white px-9 font-medium text-black transition-colors hover:bg-[#d9d9d9] disabled:cursor-progress disabled:opacity-60 max-sm:w-full">
+          <button type="submit" disabled={status === "sending"} className="btn btn-primary w-full">
             {status === "sending" ? "Sending…" : "Send message"}
           </button>
         </form>

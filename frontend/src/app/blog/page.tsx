@@ -34,7 +34,8 @@ const articles = [
 export default function BlogPage() {
   return (
     <PageTransition>
-      <main id="main" className="shell min-h-svh pb-24 pt-32 lg:pb-36 lg:pt-44">
+      <main id="main" className="min-h-svh bg-panel pb-24 pt-32 lg:pb-36 lg:pt-44">
+        <div className="shell">
         <h1 className="title">Blog</h1>
         <p className="mt-8 max-w-xl text-lg leading-relaxed">
           Documenting my learnings, software engineering insights, and tutorials across web
@@ -43,7 +44,7 @@ export default function BlogPage() {
         <div className="mt-14 border-b border-line lg:mt-20">
           {articles.map((article) => (
             <article key={article.title} className="grid gap-x-16 gap-y-4 border-t border-line py-9 lg:grid-cols-[1.3fr_1fr] lg:py-12">
-              <h2 className="text-2xl font-light leading-snug tracking-tight text-ink sm:text-3xl lg:text-4xl lg:leading-tight">
+              <h2 className="text-xl font-bold leading-snug text-ink sm:text-2xl lg:text-3xl">
                 {article.title}
               </h2>
               <div>
@@ -53,6 +54,7 @@ export default function BlogPage() {
               </div>
             </article>
           ))}
+        </div>
         </div>
       </main>
     </PageTransition>

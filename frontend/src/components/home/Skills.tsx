@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import TechIcon from "@/components/ui/TechIcon";
 import type { Skill } from "@/utils/api";
 
 export default function Skills({ skills }: { skills: Skill[] }) {
@@ -10,18 +11,19 @@ export default function Skills({ skills }: { skills: Skill[] }) {
 
   return (
     <section id="skills" className="section">
-      <div className="shell">
-        <h2 className="title">Skills</h2>
-        <div role="group" aria-label="Filter skills by category" className="mt-8 flex flex-wrap gap-x-6 lg:mt-12">
+      <div className="shell text-center">
+        <h2 className="title mx-auto">Skills</h2>
+        <div role="group" aria-label="Filter skills by category" className="mt-8 flex flex-wrap justify-center gap-1.5">
           {categories.map((category) => (
-            <button key={category} type="button" aria-pressed={selected === category} onClick={() => setSelected(category)} className="filter">
+            <button key={category} type="button" aria-pressed={selected === category} onClick={() => setSelected(category)} className="pill">
               {category}
             </button>
           ))}
         </div>
-        <ul key={selected} className="mt-6 flex min-h-40 flex-wrap content-start gap-x-8 gap-y-2 sm:gap-x-12 lg:min-h-64">
+        <ul key={selected} className="mx-auto mt-10 flex min-h-60 max-w-5xl flex-wrap content-start justify-center gap-3 lg:min-h-48">
           {visible.map((skill) => (
-            <li key={skill.id || skill.name} className="skill text-3xl font-light tracking-tight text-ink sm:text-4xl lg:text-5xl lg:leading-tight">
+            <li key={skill.id || skill.name} className="skill flex min-h-14 items-center gap-3 rounded-full bg-white px-6 text-lg font-semibold text-ink">
+              <TechIcon name={skill.name} className="size-6" />
               {skill.name}
             </li>
           ))}
